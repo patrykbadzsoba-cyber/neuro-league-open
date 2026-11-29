@@ -35,8 +35,9 @@ MAX_CHARS = 280
 SAMPLE_RATE_FALLBACK = 24000
 
 REFERENCE_TEXT = (
-    "Jestem Ziemią. Pamiętam wasz pierwszy oddech. "
-    "Nie proszę was o doskonałość. Proszę, posłuchajcie mnie."
+    "Jestem Ziemią... Pamiętam wasz pierwszy oddech. "
+    "Nie proszę was o doskonałość. Proszę, posłuchajcie mnie. "
+    "Mówię do was z troską. Jeszcze nie jest za późno."
 )
 
 def log(message: str) -> None:
@@ -180,24 +181,54 @@ def extract_audio(result: Any) -> tuple[int, np.ndarray]:
         return int(sr), np.squeeze(audio)
     raise RuntimeError(f"Unsupported audio response from Chatterbox: {type(result).__name__}")
 
-def synthesize_chunk(client: Client, reference: Path, text: str) -> tuple[int, np.ndarray]:
+def emotional_profile(chunk: dict[str, Any]) -> tuple[float, float, float]:
+    """Return expressiveness, temperature and guidance by dramatic scene."""
+    chapter = int(chunk["chapter_index"])
+    profiles = {
+        0: (0.92, 0.72, 0.48),  # intimate, welcoming opening
+        1: (0.88, 0.70, 0.50),  # memory and tenderness
+        2: (0.82, 0.70, 0.52),  # wonder and quiet beauty
+        3: (0.86, 0.70, 0.52),  # belonging and connection
+        4: (1.00, 0.72, 0.48),  # grief and urgency
+        5: (1.12, 0.74, 0.45),  # deep concern and a direct plea
+        6: (1.18, 0.74, 0.44),  # emotional peak: vulnerable, pleading
+        7: (0.96, 0.70, 0.49),  # gathering strength
+        8: (0.96, 0.70, 0.49),  # hope with honesty
+        9: (0.88, 0.70, 0.52),  # gratitude and remembrance
+        10: (0.88, 0.70, 0.52), # reflective pause
+        11: (0.94, 0.70, 0.50), # invitation to cooperate
+        12: (0.98, 0.72, 0.48), # personal appeal
+        13: (0.96, 0.70, 0.50), # closing: tenderness, dignity and hope
+    }
+    return profiles.get(chapter, (0.95, 0.72, 0.48))
+
+
+def synthesize_chunk(
+    client: Client, reference: Path, chunk: dict[str, Any], chunk_number: int
+) -> tuple[int, np.ndarray]:
+    # The current official Space function order is:
+    # text, language, reference audio, exaggeration, temperature, seed, CFG/Pace.
+    exaggeration, temperature, cfg_weight = emotional_profile(chunk)
     last_error: Exception | None = None
     for attempt in range(1, 4):
         try:
             result = client.predict(
-                text,
-                handle_file(str(reference)),
+                chunk["text"],
                 "pl",
-                0.72,   # expressive, but below the unstable extreme range
-                0.78,   # moderate variation
-                241128, # fixed seed for consistent narration across chunks
-                0.32,   # slower, more deliberate pacing
+                handle_file(str(reference)),
+                exaggeration,
+                temperature,
+                chunk_number * 7919 + attempt,
+                cfg_weight,
                 api_name="/generate_tts_audio",
             )
             return extract_audio(result)
         except Exception as exc:
             last_error = exc
-            log(f"Chunk attempt {attempt}/3 failed: {exc}")
+            log(
+                f"Chunk {chunk_number} attempt {attempt}/3 failed "
+                f"(emotion={exaggeration:.2f}, cfg={cfg_weight:.2f}): {exc}"
+            )
             if attempt < 3:
                 time.sleep(4 * attempt)
     raise RuntimeError(f"Chatterbox failed after three attempts: {last_error}")
@@ -229,17 +260,17 @@ def main() -> None:
     for index, chunk in enumerate(chunks, start=1):
         if chunk["first_in_chapter"]:
             if total_seconds:
-                pause = 1.7
+                pause = 2.5 if chunk["chapter_index"] in {5, 6, 13} else 1.9
                 rendered.append(np.zeros(int((current_sr or SAMPLE_RATE_FALLBACK) * pause), dtype=np.float32))
                 total_seconds += pause
             chapter_marks.append((chunk["chapter"], total_seconds))
         elif chunk["first_in_block"] and chunk["kind"] == "paragraph":
-            pause = 0.75
+            pause = 1.0 if chunk["chapter_index"] in {5, 6, 13} else 0.72
             rendered.append(np.zeros(int((current_sr or SAMPLE_RATE_FALLBACK) * pause), dtype=np.float32))
             total_seconds += pause
 
         log(f"[{index}/{len(chunks)}] {chunk['chapter']}: {chunk['text'][:88]}")
-        sr, audio = synthesize_chunk(client, reference, chunk["text"])
+        sr, audio = synthesize_chunk(client, reference, chunk, index)
         if audio.ndim > 1:
             audio = np.mean(audio, axis=-1)
         if current_sr is None:
