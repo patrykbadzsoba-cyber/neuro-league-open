@@ -128,7 +128,7 @@ pluto:{name:'Pluton',subtitle:'Planeta karłowata · Pas Kuipera',description:'P
 const canvas=document.getElementById('planetCanvas');
 const status=document.getElementById('viewerStatus');
 const errorBox=document.getElementById('viewerError');
-let renderer,scene,camera,controls,planetGroup,currentMesh,currentKey='earth',ringMesh,glowMesh,autoRotate=true,frameId;
+let renderer,scene,camera,controls,planetGroup,currentMesh,currentKey='earth',ringMesh,glowMesh,autoRotate=true,frameId,saturnMoons=[],saturnOrbitGroup=null;
 let activeTexture=null;
 const textureUrls={
  mercury:'https://edu.solarsystemscope.com/textures/download/2k_mercury.jpg',
@@ -148,7 +148,7 @@ function addStars(){
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const mat=new THREE.PointsMaterial({color:0xc7deef,size:.11,transparent:true,opacity:.8,sizeAttenuation:true});scene.add(new THREE.Points(geo,mat));
 }
 function buildPlanet(key){
- const p=data[key];if(activeTexture){activeTexture.dispose();activeTexture=null;}if(currentMesh){planetGroup.remove(currentMesh);currentMesh.geometry.dispose();currentMesh.material.dispose();currentMesh=null;}
+ const p=data[key];saturnMoons=[];if(saturnOrbitGroup){planetGroup.remove(saturnOrbitGroup);saturnOrbitGroup.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});saturnOrbitGroup=null;}if(activeTexture){activeTexture.dispose();activeTexture=null;}if(currentMesh){planetGroup.remove(currentMesh);currentMesh.geometry.dispose();currentMesh.material.dispose();currentMesh=null;}
  if(ringMesh){planetGroup.remove(ringMesh);ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh=null;}
  if(glowMesh){planetGroup.remove(glowMesh);glowMesh.geometry.dispose();glowMesh.material.dispose();glowMesh=null;}
  const geo=new THREE.SphereGeometry(p.size,64,40);
@@ -175,17 +175,58 @@ function buildPlanet(key){
   });
  }
  if(key==='saturn'){
-  const ringGeo=new THREE.RingGeometry(p.size*1.28,p.size*2.15,160);
-  const pos=ringGeo.attributes.position;const uv=ringGeo.attributes.uv;
-  for(let i=0;i<pos.count;i++){const vx=pos.getX(i),vy=pos.getY(i),r=Math.sqrt(vx*vx+vy*vy);uv.setXY(i,(r-p.size*1.28)/(p.size*.87),.5);}
-  const ringMat=new THREE.MeshStandardMaterial({color:0xcab58e,side:THREE.DoubleSide,transparent:true,opacity:.88,roughness:1});
-  ringMesh=new THREE.Mesh(ringGeo,ringMat);ringMesh.rotation.x=Math.PI/2.35;ringMesh.rotation.y=.12;planetGroup.add(ringMesh);
+  const ringInner=p.size*1.24,ringOuter=p.size*2.25;
+  const ringCanvas=document.createElement('canvas');ringCanvas.width=1024;ringCanvas.height=64;
+  const rc=ringCanvas.getContext('2d');
+  const ringBands=[
+   [0,.02,'#6c6253'],[.02,.12,'#b7a78b'],[.12,.19,'#d4c3a1'],[.19,.22,'#554c42'],
+   [.22,.43,'#e0d2b5'],[.43,.47,'#6a5d4e'],[.47,.7,'#c6b797'],[.7,.73,'#3e3934'],
+   [.73,.9,'#b6a88d'],[.9,1,'#8c806e']
+  ];
+  ringBands.forEach(([a,b,c])=>{rc.fillStyle=c;rc.fillRect(a*1024,0,(b-a)*1024,64);});
+  for(let i=0;i<260;i++){const x=Math.random()*1024;rc.fillStyle=i%3?'#ffffff25':'#332b2240';rc.fillRect(x,0,1+Math.random()*3,64);}
+  const ringTex=new THREE.CanvasTexture(ringCanvas);ringTex.colorSpace=THREE.SRGBColorSpace;
+  const ringGeo=new THREE.RingGeometry(ringInner,ringOuter,256);
+  const uv=ringGeo.attributes.uv;for(let i=0;i<uv.count;i++){const v=uv.getX(i);uv.setXY(i,v,.5);}
+  const ringMat=new THREE.MeshStandardMaterial({map:ringTex,side:THREE.DoubleSide,transparent:true,opacity:.97,roughness:1,depthWrite:false});
+  ringMesh=new THREE.Mesh(ringGeo,ringMat);ringMesh.rotation.x=Math.PI/2.35;ringMesh.rotation.y=.12;ringMesh.renderOrder=2;planetGroup.add(ringMesh);
+  saturnOrbitGroup=new THREE.Group();saturnOrbitGroup.rotation.copy(ringMesh.rotation);planetGroup.add(saturnOrbitGroup);
+  const moonSpecs=[
+   {name:'Mimas',orbit:1.55,r:.045,color:'#c9c5b9',speed:.019,info:'Mimas ma około 396 km średnicy. Jego wielki krater Herschel sprawia, że przypomina Gwiazdę Śmierci.'},
+   {name:'Enceladus',orbit:1.9,r:.055,color:'#e8e8df',speed:.015,info:'Enceladus ma lodową powierzchnię i wyrzuca gejzery materii z okolic południowego bieguna. Pod lodem znajduje się globalny ocean.'},
+   {name:'Tethys',orbit:2.35,r:.065,color:'#b9b8b0',speed:.012,info:'Tethys to lodowy księżyc o średnicy około 1062 km. Wyróżnia go ogromny krater Odyseusz i długa dolina Ithaca Chasma.'},
+   {name:'Dione',orbit:2.85,r:.07,color:'#c9c6bc',speed:.0095,info:'Dione ma około 1123 km średnicy. Na jego powierzchni widać jasne, lodowe struktury i liczne kratery.'},
+   {name:'Rhea',orbit:3.75,r:.085,color:'#c4c1b8',speed:.007,info:'Rhea jest drugim co do wielkości księżycem Saturna. To lodowy, silnie pokryty kraterami świat o średnicy około 1528 km.'},
+   {name:'Titan',orbit:6.0,r:.19,color:'#d5a45d',speed:.0038,info:'Titan ma gęstą atmosferę azotową, jeziora i morza ciekłego metanu oraz etanu. Pod jego powierzchnią może znajdować się ocean wody.'},
+   {name:'Hyperion',orbit:7.2,r:.06,color:'#a9957e',speed:.0028,info:'Hyperion ma nieregularny kształt i porowatą, gąbczastą powierzchnię. Obraca się chaotycznie.'},
+   {name:'Iapetus',orbit:8.1,r:.09,color:'#b9aa91',speed:.0018,info:'Iapetus ma niezwykły kontrast między bardzo ciemną i jasną półkulą oraz charakterystyczny równikowy grzbiet.'}
+  ];
+  saturnMoons=[];
+  moonSpecs.forEach((m,index)=>{
+   const orbitRadius=p.size*m.orbit;
+   const points=[];for(let n=0;n<=180;n++){const a=n/180*Math.PI*2;points.push(new THREE.Vector3(Math.cos(a)*orbitRadius,Math.sin(a)*orbitRadius,0));}
+   const orbitGeo=new THREE.BufferGeometry().setFromPoints(points);
+   const orbitLine=new THREE.LineLoop(orbitGeo,new THREE.LineBasicMaterial({color:0x9eb6c5,transparent:true,opacity:.18}));
+   saturnOrbitGroup.add(orbitLine);
+   const moonGeo=new THREE.SphereGeometry(m.r,24,16);
+   const moonMat=new THREE.MeshStandardMaterial({color:m.color,roughness:1});
+   const moon=new THREE.Mesh(moonGeo,moonMat);moon.userData={name:m.name,info:m.info};
+   saturnOrbitGroup.add(moon);
+   const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
+   const lc=labelCanvas.getContext('2d');lc.font='bold 27px Arial';lc.fillStyle='#edf5fa';lc.textAlign='center';lc.shadowColor='#000000';lc.shadowBlur=8;lc.fillText(m.name,128,42);
+   const labelTex=new THREE.CanvasTexture(labelCanvas);
+   const label=new THREE.Sprite(new THREE.SpriteMaterial({map:labelTex,transparent:true,depthTest:false}));
+   label.scale.set(orbitRadius*.72,.18* p.size,1);saturnOrbitGroup.add(label);
+   saturnMoons.push({mesh:moon,label,orbit:orbitRadius,angle:index*1.9,speed:m.speed,info:m.info,name:m.name});
+  });
+  const saturnHint=document.getElementById('viewerStatus');
+  saturnHint.textContent='Saturn: pierścienie i 8 księżyców · kliknij księżyc, aby poznać szczegóły';
  }
  if(key==='uranus'){
   const ringGeo=new THREE.RingGeometry(p.size*1.35,p.size*1.85,100);const ringMat=new THREE.MeshStandardMaterial({color:0x9fc6c6,side:THREE.DoubleSide,transparent:true,opacity:.42});ringMesh=new THREE.Mesh(ringGeo,ringMat);ringMesh.rotation.x=Math.PI/2.15;planetGroup.add(ringMesh);
  }
  const glowGeo=new THREE.SphereGeometry(p.size*1.018,64,48);const glowMat=new THREE.MeshBasicMaterial({color:key==='earth'?0x6bb9ff:0x9dbbdb,transparent:true,opacity:.055,side:THREE.BackSide});glowMesh=new THREE.Mesh(glowGeo,glowMat);planetGroup.add(glowMesh);
- camera.position.set(0,p.size*1.1,Math.max(p.size*3.8,4.3));controls.target.set(0,0,0);controls.minDistance=p.size*1.25;controls.maxDistance=p.size*8+3;controls.update();
+ camera.position.set(0,p.size*1.1,key==='saturn'?p.size*15:Math.max(p.size*3.8,4.3));controls.target.set(0,0,0);controls.minDistance=p.size*1.25;controls.maxDistance=key==='saturn'?p.size*24:p.size*8+3;controls.update();
  document.getElementById('viewerName').textContent=p.name.toLocaleUpperCase('pl')+' · MODEL 3D';
  document.getElementById('planetTitle').textContent=p.name;
  document.getElementById('planetSubtitle').textContent=p.subtitle;
@@ -209,11 +250,15 @@ try{
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  new ResizeObserver(resize).observe(canvas);resize();buildPlanet('earth');
  document.querySelectorAll('[data-select]').forEach(btn=>btn.addEventListener('click',()=>buildPlanet(btn.dataset.select)));
+ const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();let pointerDown=null;
+ canvas.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
+ canvas.addEventListener('pointerup',e=>{if(!pointerDown||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>6){pointerDown=null;return;}pointerDown=null;if(currentKey!=='saturn')return;const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(saturnMoons.map(m=>m.mesh),false);if(hits.length){const m=hits[0].object.userData;document.getElementById('planetTitle').textContent=m.name;document.getElementById('planetSubtitle').textContent='Księżyc Saturna · obiekt systemu saturnowego';document.getElementById('planetDescription').textContent=m.info;document.getElementById('factGrid').replaceChildren();document.getElementById('planetExtra').textContent='Dotknij innego księżyca na modelu, aby poznać kolejne obiekty. Orbity i rozmiary księżyców są pokazane schematycznie, aby były widoczne na ekranie.';document.getElementById('opis').scrollIntoView({behavior:'smooth',block:'nearest'});}});
+
  document.getElementById('rotateToggle').addEventListener('click',e=>{autoRotate=!autoRotate;controls.autoRotate=autoRotate;e.currentTarget.setAttribute('aria-pressed',String(autoRotate));e.currentTarget.textContent=autoRotate?'Ⅱ Zatrzymaj obrót':'▶ Włącz obrót';});
  document.getElementById('zoomIn').addEventListener('click',()=>{controls.dollyIn(1.25);controls.update();updateZoomReadout();});
  document.getElementById('zoomOut').addEventListener('click',()=>{controls.dollyOut(1.25);controls.update();updateZoomReadout();});
  document.getElementById('resetView').addEventListener('click',()=>{controls.reset();buildPlanet(currentKey);controls.autoRotate=autoRotate;});
- let lastFrame=0;function animate(now=0){frameId=requestAnimationFrame(animate);if(now-lastFrame<24)return;lastFrame=now;if(currentMesh)currentMesh.rotation.y+=.0018;if(ringMesh&&currentKey==='saturn')ringMesh.rotation.z+=.00025;controls.update();renderer.render(scene,camera);}
+ let lastFrame=0;function animate(now=0){frameId=requestAnimationFrame(animate);if(now-lastFrame<24)return;lastFrame=now;if(currentMesh)currentMesh.rotation.y+=.0018;if(currentKey==='saturn'&&saturnMoons.length){saturnMoons.forEach(m=>{m.angle+=m.speed;m.mesh.position.set(Math.cos(m.angle)*m.orbit,Math.sin(m.angle)*m.orbit,0);m.label.position.set(Math.cos(m.angle)*m.orbit,Math.sin(m.angle)*m.orbit+m.mesh.geometry.parameters.radius*2.2,0);});}controls.update();renderer.render(scene,camera);}
  animate();status.textContent='3D aktywne · przeciągnij, aby obracać';document.getElementById('rotateToggle').setAttribute('aria-pressed','true');
 }catch(err){console.error('Planetarium 3D initialization failed:',err);canvas.style.display='none';errorBox.style.display='block';errorBox.textContent='Nie udało się uruchomić modelu 3D. Sprawdź połączenie z internetem i odśwież stronę. Szczegóły techniczne: '+(err?.message||'nieznany błąd');status.textContent='Grafika 3D niedostępna';}
 </script>
