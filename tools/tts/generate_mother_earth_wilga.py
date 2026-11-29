@@ -59,11 +59,11 @@ def main():
     model = wilga.load("pl")
     voices = wilga.voices()
     print(f"Dostępne głosy: {voices!r}", flush=True)
-    available = repr(voices.get("pl", voices)).lower()
-    candidates = ("nela", "kobieta_melancholijna", "marta", "kobieta_ciepla", "dorota")
+    available = tuple(getattr(model, "voices", ()))
+    candidates = ("nela", "marta", "dorota", "zosia")
     voice = next((name for name in candidates if name in available), None)
     if not voice:
-        raise RuntimeError(f"Nie rozpoznano dostępnej kobiecej barwy Wilga: {voices!r}")
+        raise RuntimeError(f"Nie rozpoznano dostępnej kobiecej barwy Wilga: {available!r}")
     print(f"Wybrany głos: {voice}; tempo 0.88; pauza 0.72 s.", flush=True)
 
     segments, marks, elapsed = [], [], 0.0
