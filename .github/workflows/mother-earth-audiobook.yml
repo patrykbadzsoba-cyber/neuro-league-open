@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "tools/tts/mode.txt"
+      - ".github/workflows/mother-earth-audiobook.yml"
 permissions:
   contents: write
 concurrency:
@@ -27,7 +28,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
       - name: Install speech tools
         run: |
           python -m pip install --upgrade pip
