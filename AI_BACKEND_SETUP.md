@@ -29,9 +29,36 @@ Opcjonalne zmienne i sekrety:
 
 Ustaw `ALLOWED_ORIGIN` na dokładny origin strony, np. `https://patrykbadzsoba-cyber.github.io`. Wartość ta nie powinna zawierać ścieżki repozytorium.
 
-## Wdrożenie
+## Wdrożenie — kolejność konfiguracji
 
-### Automatycznie przez GitHub Actions
+To są dwa oddzielne zestawy sekretów. Pierwszy pozwala GitHubowi opublikować Worker. Drugi pozwala już uruchomionemu Workerowi wywoływać modele i wyszukiwarkę. Nie są zamienne.
+
+### A. Odblokowanie publikacji Workera
+
+1. Otwórz [Cloudflare Dashboard](https://dash.cloudflare.com/) i wybierz konto, na którym ma działać Worker.
+2. Otwórz **Workers & Pages**. Odszukaj identyfikator konta (Account ID) w ustawieniach konta lub na stronie szczegółów Workera.
+3. W Cloudflare utwórz API Token z uprawnieniem do edycji Workers Scripts dla tego konta. Nie używaj Global API Key.
+4. W GitHub otwórz repozytorium → **Settings → Secrets and variables → Actions → New repository secret**.
+5. Dodaj dwa sekrety o dokładnych nazwach:
+   - `CLOUDFLARE_API_TOKEN` — utworzony token Cloudflare.
+   - `CLOUDFLARE_ACCOUNT_ID` — Account ID z tego samego konta Cloudflare.
+6. Po zapisaniu sekretów uruchom workflow **Actions → Deploy NEURO LEAGUE OPEN API → Run workflow** albo wykonaj commit zmieniający `worker.js` lub `wrangler.toml`.
+
+### B. Sekrety dostawców AI i wyszukiwania w Cloudflare
+
+Po pierwszym wdrożeniu Workera:
+
+1. Cloudflare Dashboard → **Workers & Pages → neuro-league-open-api → Settings → Variables and Secrets**.
+2. Wybierz **Add → Secret** i dodaj wartość. Nazwa musi być dokładna:
+   - `OPENAI_API_KEY` — klucz OpenAI.
+   - `META_MODEL_API_KEY` — klucz Meta Model API.
+   - `EXA_API_KEY` — klucz Exa.
+3. Zapisz i wybierz **Deploy**, aby sekrety weszły do aktywnej wersji.
+4. Opcjonalnie dodaj `NEURAL_LINK_ADMIN_TOKEN`, jeśli ma być używana moderacja katalogu.
+
+Oficjalna instrukcja Cloudflare: [Secrets — dodawanie przez Dashboard lub Wrangler](https://developers.cloudflare.com/workers/configuration/secrets/). Sekrety są szyfrowanymi wartościami Workera; nie wpisuj ich do plików HTML, JavaScript, GitHub commitów ani rozmowy. Meta Model API jest rozliczane według użycia (pay-as-you-go), więc przed aktywacją sprawdź limity i ceny konta dostawcy.
+
+### C. Automatycznie przez GitHub Actions
 
 Workflow `.github/workflows/deploy-worker.yml` wdraża Workera po zmianie `worker.js`, `wrangler.toml` lub samego workflow. W repozytorium GitHub muszą być wcześniej skonfigurowane sekrety Actions:
 
@@ -96,6 +123,10 @@ Token administratora musi być sekretem Workera `NEURAL_LINK_ADMIN_TOKEN`. Nie w
 - `GET /api/bus?sessionId=...` — pobiera wiadomości sesji; wymaga nagłówka `x-neuro-token`.
 
 Oba endpointy wymagają sekretu Workera `NEURO_BUS_TOKEN`. To starszy kanał i nie należy mylić go z nowym API pokoi `/api/v1/threads`.
+
+## Adres backendu w NEURO OPEN DESKTOP
+
+Po poprawnym wdrożeniu Cloudflare przypisuje Workerowi adres `workers.dev` albo można podłączyć własną domenę. Skopiuj rzeczywisty adres z **Workers & Pages → neuro-league-open-api → Settings → Domains & Routes**. W `hub.html` wpisz go w polu „Adres Cloudflare Worker” i wybierz „Sprawdź połączenie”. Nie zgaduj subdomeny `workers.dev`: musi pochodzić z panelu właściwego konta.
 
 ## Testy przed uznaniem wdrożenia za działające
 
