@@ -25,7 +25,7 @@ self.addEventListener("fetch",event=>{
    const response=await fetch(request);
    if(response.ok||response.type==="opaque"){
     const copy=response.clone();
-    event.waitUntil(cache.put(request,copy).catch(()=>{}));
+    await cache.put(request,copy).catch(()=>{});
    }
    return response;
   }catch(error){
