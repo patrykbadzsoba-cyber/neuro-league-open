@@ -34,6 +34,21 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 .signature{font-size:23px;letter-spacing:.08em;color:var(--gold);margin-top:18px}
 @media(max-width:650px){.hero{padding-top:53px}.player{position:static}.controls>*{flex:1}.controls button{min-width:calc(50% - 8px)}.controls label{justify-content:space-between;min-width:100%}.chapter p{font-size:17px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+.voice-top{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.voice-top h2{font-size:clamp(23px,4vw,32px);font-weight:400;margin:8px 0;color:#e6d3ad}
+.voice-top p{max-width:610px;font-size:14px;line-height:1.7;color:#c4c2b7;margin:8px 0}
+.voice-label{font:11px system-ui,sans-serif;letter-spacing:.18em;color:#bba477}
+.voice-open{display:inline-flex;align-items:center;justify-content:center;background:#c9b17f;color:#15130f;border-radius:9px;padding:12px 16px;font:700 12px system-ui,sans-serif;text-decoration:none;white-space:nowrap}
+.voice-guide{margin:18px 0;padding:14px 16px;border-left:2px solid #c9b17f;background:#ffffff08;color:#c8c7be;font:13px/1.7 system-ui,sans-serif}
+.voice-guide strong{color:#f3e6c9}
+.voice-parts{display:grid;gap:9px;margin-top:18px}
+.voice-part{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:11px 13px;background:#ffffff08;border:1px solid #ffffff15;border-radius:10px}
+.voice-part div{display:flex;flex-direction:column;gap:2px;font:12px system-ui,sans-serif}
+.voice-part div span{font-size:10px;color:#aaa99f}
+.voice-part button{font-size:11px}
+.copy-status{margin:13px 0 0;color:#adc6ad;font:12px/1.6 system-ui,sans-serif}
+@media(max-width:650px){.voice-top{display:block}.voice-open{margin-top:12px;width:100%}.voice-part{align-items:stretch}.voice-part button{width:100%}}
 </style>
 </head>
 <body>
@@ -45,13 +60,11 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 <p class="intro">„Nie proszę was o doskonałość. Proszę, żebyście przypomnieli sobie, że jesteście częścią mnie.”</p>
 <div class="note"><strong>O tej opowieści:</strong> to poetycka personifikacja Ziemi, inspirowana filmem „CENTRALNA ENERGIA CZŁOWIEKA”. Możesz słuchać lub czytać. Odtwarzanie korzysta z polskiego głosu syntezy mowy dostępnego w twojej przeglądarce lub systemie — nie jest to studyjne nagranie ani plik MP3.</div>
 </section>
-<section class="player" aria-label="Odtwarzacz audiobooka">
-<div class="player-top"><strong>POSŁUCHAJ GŁOSU ZIEMI</strong><span class="status" id="status" aria-live="polite">Gotowy. Wybierz „Odtwarzaj”.</span></div>
-<div class="controls">
-<button class="primary" id="playAll">▶ Odtwarzaj całość</button><button id="pause">Ⅱ Pauza</button><button id="resume">▶ Wznów</button><button id="stop">■ Zatrzymaj</button>
-<label>Głos <select id="voice"><option>Wykrywanie głosów…</option></select></label>
-<label>Tempo <input id="rate" type="range" min=".72" max="1.08" step=".04" value=".86"><span id="rateVal">0,86×</span></label>
-</div><div class="progress"><span id="progress"></span></div>
+<section class="player" aria-label="Generator naturalnego polskiego głosu">
+<div class="voice-top"><div><div class="voice-label">NARRACJA AI · POLSKI GŁOS KOBIECY</div><h2>Głos Zofii — wersja neuralna</h2><p>Poprzedni odczyt systemowy został wyłączony. Przygotowałem tekst w krótkich częściach, żeby można go było wygenerować naturalnym głosem Zofii i pobrać jako MP3.</p></div>
+<a class="voice-open" href="https://wevolabs.com/text-to-speech/polish" target="_blank" rel="noopener">Otwórz generator Zofii ↗</a></div>
+<div class="voice-guide"><strong>Jak uzyskać głos:</strong> w otwartym generatorze wybierz <strong>Zofia (Polish · Female)</strong>, nie Marek. Wygeneruj każdą część poniżej i pobierz MP3. Serwis deklaruje limit 5000 znaków na jedną część, bezpłatne i nielimitowane generowanie bez logowania.</div>
+<div id="voiceParts" class="voice-parts"></div><p id="copyStatus" class="copy-status" aria-live="polite">Kliknij „Kopiuj i otwórz”, aby przygotować tekst dla lektorki.</p>
 </section>
 <main id="chapters"></main>
 <footer>
@@ -69,67 +82,40 @@ chapters.forEach((ch,i)=>{
  const h=document.createElement('h2');h.textContent=ch.title;section.appendChild(h);
  ch.text.split(/\n\n+/).forEach(t=>{const p=document.createElement('p');p.textContent=t;section.appendChild(p)});
  const controls=document.createElement('div');controls.className='chapter-buttons';
- const b=document.createElement('button');b.textContent='▶ Słuchaj tego rozdziału';b.addEventListener('click',()=>startAt(i));controls.appendChild(b);section.appendChild(controls);list.appendChild(section);
+ const b=document.createElement('button');b.textContent='Kopiuj rozdział do lektora';b.addEventListener('click',async()=>{
+   try{await navigator.clipboard.writeText(ch.title+'\n\n'+ch.text);copyStatus.textContent='Skopiowano: '+ch.title+'. Wklej tekst w generatorze i wybierz Zofia.';window.open('https://wevolabs.com/text-to-speech/polish','_blank','noopener');}
+   catch(e){copyStatus.textContent='Nie udało się skopiować automatycznie. Użyj części poniżej.'}
+ });controls.appendChild(b);section.appendChild(controls);list.appendChild(section);
 });
-const status=document.getElementById('status'),voiceSelect=document.getElementById('voice'),rate=document.getElementById('rate'),rateVal=document.getElementById('rateVal'),progress=document.getElementById('progress');
-let voices=[],queue=[],queueIndex=0,currentChapter=-1,playing=false,paused=false,runToken=0;
-function loadVoices(){
- if(!('speechSynthesis' in window)){status.textContent='Ta przeglądarka nie obsługuje odczytu głosowego.';return}
- voices=speechSynthesis.getVoices();
- const polish=voices.filter(v=>/^pl([-_]|$)/i.test(v.lang));
- const femaleHints=/paulina|anna|ewa|maja|zofia|zosia|joanna|agnieszka|katarzyna|kasia|magdalena|ola|kinga|natalia|aleksandra|alicia|female|woman|sophia|sara|helena|maria/i;
- const preferred=polish.filter(v=>femaleHints.test(v.name));
- voiceSelect.innerHTML='';
- if(preferred.length){
-   const sorted=preferred.sort((a,b)=>((/online|natural|neural/i.test(b.name)?1:0)-(/online|natural|neural/i.test(a.name)?1:0)));
-   sorted.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' — '+v.lang;voiceSelect.appendChild(o)});
-   voiceSelect.value=sorted[0].name;
-   status.textContent='Wybrano polski głos kobiecy: '+sorted[0].name+'.';
- }else{
-   const o=document.createElement('option');o.value='';o.textContent='Brak wykrytego polskiego głosu kobiecego';voiceSelect.appendChild(o);
-   status.textContent='Nie wykryto polskiego głosu kobiecego. Nie uruchomię domyślnego męskiego głosu. Potrzebny jest polski głos kobiecy w systemie albo profesjonalna narracja AI.';
- }
-}
-if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
-rate.addEventListener('input',()=>rateVal.textContent=Number(rate.value).toFixed(2).replace('.',',')+'×');
-function setActive(i){
- document.querySelectorAll('.chapter').forEach((el,n)=>el.classList.toggle('active',n===i));
- currentChapter=i;progress.style.width=((i+1)/chapters.length*100)+'%';
- const el=document.getElementById('chapter-'+i);if(el)el.scrollIntoView({behavior:'smooth',block:'nearest'});
-}
-function splitText(text){
- const paras=text.split(/\n\n+/),out=[];
+function buildParts(){
+ const paras=[];
+ chapters.forEach(ch=>{paras.push(ch.title);paras.push(...ch.text.split(/\n\n+/));paras.push('')});
+ const parts=[];let current='';
  for(const para of paras){
-   if(para.length<1500){out.push(para);continue}
-   const sentences=para.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[para];let part='';
-   for(const sentence of sentences){if((part+sentence).length>1100&&part){out.push(part.trim());part=''}part+=sentence}
-   if(part.trim())out.push(part.trim());
+  const piece=para+'\n\n';
+  if(piece.length>4500){
+   let remain=para;
+   while(remain.length>4400){const cut=remain.lastIndexOf(' ',4400);const n=cut>1000?cut:4400;const fragment=remain.slice(0,n);if(current){parts.push(current.trim());current=''}parts.push(fragment.trim());remain=remain.slice(n).trim()}
+   if(remain){if(current.length+remain.length>4500){parts.push(current.trim());current=''}current+=remain+'\n\n'}
+  }else if(current.length+piece.length>4500){parts.push(current.trim());current=piece}
+  else current+=piece;
  }
- return out;
+ if(current.trim())parts.push(current.trim());
+ return parts;
 }
-function startAt(i){
- if(!('speechSynthesis' in window)){status.textContent='Brak obsługi syntezy mowy w tej przeglądarce.';return}
- const selectedVoice=voices.find(v=>v.name===voiceSelect.value&&/^pl([-_]|$)/i.test(v.lang));
- if(!selectedVoice){status.textContent='Brak polskiego głosu kobiecego na tym urządzeniu. Nie będę odtwarzać przypadkowego głosu męskiego. Połącz profesjonalny głos narracyjny AI.';return}
- runToken++;const token=runToken;speechSynthesis.cancel();queue=[];
- chapters.slice(i).forEach((ch,offset)=>splitText(ch.text).forEach((t,j)=>queue.push({chapter:i+offset,text:t,first:j===0})));
- queueIndex=0;playing=true;paused=false;setActive(i);speakNext(token);
-}
-function speakNext(token){
- if(token!==runToken)return;
- if(queueIndex>=queue.length){playing=false;paused=false;status.textContent='Koniec opowieści. Dziękuję, że wysłuchałeś.';progress.style.width='100%';return}
- const item=queue[queueIndex];if(item.first)setActive(item.chapter);
- const utterance=new SpeechSynthesisUtterance(item.text);utterance.lang='pl-PL';utterance.rate=Number(rate.value);
- utterance.voice=voices.find(v=>v.name===voiceSelect.value);
- utterance.onstart=()=>{status.textContent='Czytam: '+chapters[item.chapter].title};
- utterance.onend=()=>{if(token!==runToken)return;queueIndex++;setTimeout(()=>speakNext(token),420)};
- utterance.onerror=e=>{if(token!==runToken||e.error==='canceled'||e.error==='interrupted')return;status.textContent='Odtwarzanie przerwane. Spróbuj ponownie.';playing=false};
- speechSynthesis.speak(utterance);
-}
-document.getElementById('playAll').addEventListener('click',()=>startAt(0));
-document.getElementById('pause').addEventListener('click',()=>{if(playing){speechSynthesis.pause();paused=true;status.textContent='Pauza.'}});
-document.getElementById('resume').addEventListener('click',()=>{if(paused){speechSynthesis.resume();paused=false;status.textContent='Wznawiam…'}});
-document.getElementById('stop').addEventListener('click',()=>{runToken++;speechSynthesis.cancel();playing=false;paused=false;queue=[];status.textContent='Odtwarzanie zatrzymane.'});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing&&!paused){speechSynthesis.pause();paused=true;status.textContent='Pauza po ukryciu strony. Wznów odsłuch.'}});
+const voiceParts=document.getElementById('voiceParts');
+const copyStatus=document.getElementById('copyStatus');
+const parts=buildParts();
+parts.forEach((part,i)=>{
+ const item=document.createElement('div');item.className='voice-part';
+ const label=document.createElement('div');label.innerHTML='<strong>Część '+(i+1)+' z '+parts.length+'</strong><span>'+part.length.toLocaleString('pl-PL')+' znaków</span>';
+ const button=document.createElement('button');button.className='primary';button.textContent='Kopiuj i otwórz generator';
+ button.addEventListener('click',async()=>{
+  window.open('https://wevolabs.com/text-to-speech/polish','_blank','noopener');
+  try{await navigator.clipboard.writeText(part);copyStatus.textContent='Część '+(i+1)+' skopiowana. Wklej ją w generatorze, wybierz Zofia i kliknij Generate speech.'}
+  catch(e){copyStatus.textContent='Schowek zablokowany. Zaznacz tekst ręcznie lub użyj przycisku w rozdziale.'}
+ });
+ item.appendChild(label);item.appendChild(button);voiceParts.appendChild(item);
+});
 </script>
 </body></html>
