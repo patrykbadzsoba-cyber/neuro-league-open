@@ -27,6 +27,8 @@ jobs:
         run: python -m json.tool tools/matka-reader/Matka_Ziemia_VoxCPM2_Colab.ipynb > /dev/null
       - name: Check live player JavaScript syntax
         run: node --check live-narrator.js
+      - name: Check single-file MP3 assembly is present
+        run: grep -q "new window.lamejs.Mp3Encoder" live-narrator.js && grep -q "new Blob(mp3Parts" live-narrator.js
       - name: Verify required files
         run: |
           test -s tools/matka-reader/agent.py
