@@ -73,36 +73,74 @@
     try {
       const response = await fetch(API + "/gradio_api/call/generate/" + encodeURIComponent(eventId), {
         method: "GET",
-        signal: controller.signal
+        headers: { "Accept": "text/event-stream" },
+        signal: controller.signal,
+        credentials: "omit"
       });
-      if (!response.ok) throw new Error("Silnik głosu zwrócił błąd " + response.status + ".");
-      const raw = await response.text();
-      const lines = raw.split(/\r?\n/);
-      for (let i = 0; i < lines.length; i++) {
-        if (lines[i].trim() === "event: complete") {
-          const dataLine = lines.slice(i + 1).find(line => line.startsWith("data:"));
-          if (!dataLine) continue;
-          const payload = JSON.parse(dataLine.slice(5).trim());
-          const item = Array.isArray(payload) ? payload[0] : payload;
-          let candidate = typeof item === "string" ? item : (item && (item.url || item.audio?.url || item.path));
-          if (candidate && typeof candidate === "object" && candidate.url) candidate = candidate.url;
-          if (!candidate) throw new Error("Silnik zakończył zadanie, ale nie zwrócił adresu nagrania.");
-          // Gradio may return an absolute URL, a relative URL, or only a FileData path.
-          if (/^https?:\/\//i.test(candidate)) return candidate;
-          if (candidate.startsWith("/")) {
+      if (!response.ok) {
+        throw new Error("Serwer lektora zwrócił HTTP " + response.status + ".");
+      }
+      if (!response.body) {
+        throw new Error("Przeglądarka nie udostępniła strumienia odpowiedzi lektora.");
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true }).replace(/\r\n/g, "\n");
+
+        let boundary;
+        while ((boundary = buffer.indexOf("\n\n")) !== -1) {
+          const eventBlock = buffer.slice(0, boundary);
+          buffer = buffer.slice(boundary + 2);
+          const eventLine = eventBlock.split("\n").find(line => line.startsWith("event:"));
+          const dataLines = eventBlock.split("\n").filter(line => line.startsWith("data:"));
+          const eventName = eventLine ? eventLine.slice(6).trim() : "";
+          const dataText = dataLines.map(line => line.slice(5).trim()).join("\n");
+
+          if (eventName === "error") {
+            let message = dataText || "Błąd publicznego silnika głosu.";
+            try { message = JSON.parse(dataText); } catch (_) {}
+            throw new Error(typeof message === "string" ? message : JSON.stringify(message));
+          }
+
+          if (eventName === "complete") {
+            let payload;
+            try { payload = JSON.parse(dataText); }
+            catch (_) { throw new Error("Serwer zakończył syntezę, ale zwrócił nieczytelny wynik."); }
+
+            const item = Array.isArray(payload) ? payload[0] : payload;
+            let candidate = typeof item === "string"
+              ? item
+              : item && (item.url || item.path || (item.audio && (item.audio.url || item.audio.path)));
+
+            if (!candidate) {
+              throw new Error("Serwer zakończył syntezę, ale nie zwrócił pliku dźwiękowego.");
+            }
+            if (typeof candidate !== "string") {
+              throw new Error("Serwer zwrócił nieobsługiwany format pliku dźwiękowego.");
+            }
+            if (/^https?:\/\//i.test(candidate)) return candidate;
             if (candidate.startsWith("/gradio_api/") || candidate.startsWith("/file=")) {
               return new URL(candidate, API).href;
             }
+            if (candidate.startsWith("/")) {
+              return new URL("/gradio_api/file=" + candidate, API).href;
+            }
             return new URL("/gradio_api/file=" + candidate, API).href;
           }
-          return new URL("/gradio_api/file=" + candidate, API).href;
-        }
-        if (lines[i].trim() === "event: error") {
-          const dataLine = lines.slice(i + 1).find(line => line.startsWith("data:"));
-          throw new Error(dataLine ? dataLine.slice(5).trim() : "Błąd generowania głosu.");
         }
       }
-      throw new Error("Połączenie z syntezą zakończyło się bez nagrania.");
+      throw new Error("Połączenie zakończyło się, zanim lektor zwrócił nagranie.");
+    } catch (error) {
+      if (error && error.name === "AbortError") {
+        throw new Error("Synteza trwała zbyt długo. Spróbuj ponownie za chwilę.");
+      }
+      throw error;
     } finally {
       clearTimeout(timer);
     }
@@ -114,7 +152,9 @@
       : [text, controlText(title), null, false, "", 2.0, true, false];
     const response = await fetch(API + "/gradio_api/call/generate", {
       method: "POST",
-      headers: {"Content-Type": "application/json"},
+      mode: "cors",
+      credentials: "omit",
+      headers: {"Content-Type": "application/json", "Accept": "application/json"},
       body: JSON.stringify({data})
     });
     if (!response.ok) throw new Error("Nie można uruchomić publicznego silnika głosu (HTTP " + response.status + ").");
@@ -265,8 +305,8 @@
       }
     } catch (error) {
       console.error(error);
-      status.textContent = "Nie udało się połączyć z lektorem: " + (error.message || "spróbuj ponownie później");
-      progressText.textContent = "Publiczna usługa może być chwilowo zajęta. Nie jest potrzebne logowanie.";
+      status.textContent = "Lektor nie odpowiedział: " + (error.message || "spróbuj ponownie później");
+      progressText.textContent = "Sprawdź połączenie z internetem i spróbuj ponownie. Nie potrzebujesz logowania.";
       release();
     }
   }
