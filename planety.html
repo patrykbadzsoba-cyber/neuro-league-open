@@ -184,7 +184,9 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <div class="deep-card"><b>03 · UCZCIWA REKONSTRUKCJA</b><p>Proceduralna mapa może wypełnić brakujące dane wizualnie, ale nie udaje skanu, zdjęcia ani potwierdzonego pomiaru.</p></div>
 </div>
 <div class="source-hub">
-<a href="https://trek.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Trek · mapy planetarne ↗</a>
+<a href="https://trek.nasa.gov/moon/" target="_blank" rel="noopener noreferrer">NASA Moon Trek · mapy LRO i detale Księżyca ↗</a>
+<a href="https://trek.nasa.gov/mars/" target="_blank" rel="noopener noreferrer">NASA Mars Trek · mapy Marsa i HiRISE ↗</a>
+<a href="https://trek.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Trek · pozostałe mapy ↗</a>
 <a href="https://planetarydata.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Planetary Data System ↗</a>
 <a href="https://astrogeology.usgs.gov/search" target="_blank" rel="noopener noreferrer">USGS Astrogeology · mapy ↗</a>
 <a href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener noreferrer">NASA Eyes · Układ Słoneczny 3D ↗</a>
@@ -349,10 +351,16 @@ function buildPlanet(key){
    if(activeTexture&&activeTexture!==tex)activeTexture.dispose();
    activeTexture=tex;mat.map=tex;mat.color.set(0xffffff);mat.needsUpdate=true;
    status.textContent='Mapa źródłowa załadowana · '+image.width+' × '+image.height+' px';
+   const provenance=document.getElementById('mapProvenance');
+   if(provenance)provenance.textContent=(key==='pluto'?'NASA · mapa barwna New Horizons':'Solar System Scope · mapa tekstury')+' · '+image.width+' × '+image.height+' px · tryb '+qualityMode;
   },undefined,err=>{
    console.error('Planet texture load failed',key,err);
-   if(currentKey===key){mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;status.textContent='REKONSTRUKCJA PROCEDURALNA · brak dostępnej mapy pomiarowej';}
+   if(currentKey===key){mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;status.textContent='REKONSTRUKCJA PROCEDURALNA · brak dostępnej mapy pomiarowej';const provenance=document.getElementById('mapProvenance');if(provenance)provenance.textContent='REKONSTRUKCJA PROCEDURALNA · wygenerowana tekstura, nie fotografia ani pomiar';}
   });
+ }else{
+  mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;
+  status.textContent='REKONSTRUKCJA PROCEDURALNA · brak publicznej tekstury w katalogu';
+  const provenance=document.getElementById('mapProvenance');if(provenance)provenance.textContent='REKONSTRUKCJA PROCEDURALNA · brak dostępnej mapy źródłowej dla tego obiektu';
  }
  if(key==='saturn'){
   const ringInner=p.size*1.24,ringOuter=p.size*2.25;
