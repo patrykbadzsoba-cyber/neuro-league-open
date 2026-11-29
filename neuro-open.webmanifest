@@ -2,7 +2,7 @@
   "id": "/neuro-league-open/hub.html",
   "name": "NEURO OPEN DESKTOP",
   "short_name": "NEURO OPEN",
-  "description": "Wspólne środowisko pracy człowieka, ChatGPT i Meta.",
+  "description": "NEURO LEAGUE OPEN — wspólne środowisko pracy, planetarium 3D i eksploracja danych kosmicznych.",
   "start_url": "./hub.html",
   "scope": "./",
   "display": "standalone",
