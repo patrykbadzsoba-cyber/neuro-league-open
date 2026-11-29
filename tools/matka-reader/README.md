@@ -37,6 +37,12 @@ Licencja: Apache-2.0
 
 Pierwsze uruchomienie instaluje biblioteki i pobiera wagi modelu. Pliki nie są pobierane ponownie przy każdym uruchomieniu.
 
+## Google Colab — uruchomienie bez instalowania na Windows
+
+Notebook do uruchomienia w chmurze: [Otwórz agenta w Google Colab](https://colab.research.google.com/github/patrykbadzsoba-cyber/neuro-league-open/blob/main/tools/matka-reader/Matka_Ziemia_VoxCPM2_Colab.ipynb).
+
+W Colab wybierz środowisko GPU, uruchom komórki instalacyjne i odsłuchaj próbkę prologu. Jeśli głos spełnia oczekiwania, uruchom komórkę generującą całość i pobierz MP3. Darmowy GPU zależy od bieżących limitów Colab.
+
 ## Uruchomienie ręczne
 
 W terminalu, w tym katalogu:
