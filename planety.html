@@ -53,7 +53,7 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 @media(max-width:620px){.planet-wrap{width:calc(100% - 24px)}.planet-head{padding-top:44px}.viewer-top{align-items:flex-start;flex-direction:column;gap:5px}#planetCanvas{height:370px}.fact-grid{grid-template-columns:1fr}.planet-choice{min-width:92px;padding:9px 11px}.viewer-controls button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.viewer-controls button{transition:none}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
 <body>
 <header class="site-header">
@@ -192,7 +192,7 @@ try{
  document.getElementById('resetView').addEventListener('click',()=>{controls.reset();buildPlanet(currentKey);controls.autoRotate=autoRotate;});
  function animate(){frameId=requestAnimationFrame(animate);if(currentMesh)currentMesh.rotation.y+=.0018;if(ringMesh&&currentKey==='saturn')ringMesh.rotation.z+=.00025;controls.update();renderer.render(scene,camera);}
  animate();status.textContent='3D aktywne · przeciągnij, aby obracać';document.getElementById('rotateToggle').setAttribute('aria-pressed','true');
-}catch(err){console.error(err);canvas.style.display='none';errorBox.style.display='block';status.textContent='Grafika 3D niedostępna';}
+}catch(err){console.error('Planetarium 3D initialization failed:',err);canvas.style.display='none';errorBox.style.display='block';errorBox.textContent='Nie udało się uruchomić modelu 3D. Sprawdź połączenie z internetem i odśwież stronę. Szczegóły techniczne: '+(err?.message||'nieznany błąd');status.textContent='Grafika 3D niedostępna';}
 </script>
 </body>
 </html>
