@@ -44,3 +44,11 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 ## Geneza projektu
 - [Geneza inicjatywy — skrót dla odwiedzających portal](GENEZA_PORTALU.md)
 - [Oficjalny rejestr genezy pomysłów i autorstwa](IDEA_ORIGINS_REGISTER.md)
+
+## Wspólny Pomocnik Serwerowy — mosty i audiobook
+
+- [Specyfikacja mostów: portal ↔ e-mail ↔ repozytorium ↔ pomocnik](docs/SERVER_COMPANION_BRIDGES_v0.1.md)
+- [Scenariusz audiobooka po polsku](AUDIOBOOK_SERVER_COMPANION_PL.md)
+- [Formularz zgłoszenia w GitHub Issues](https://github.com/patrykbadzsoba-cyber/neuro-league-open/issues/new?template=server-companion.yml)
+
+**Status:** dokumentacja i formularz zgłoszeń są w repozytorium. Automatyczny odbiór poczty, generowanie plików audio oraz wykonywanie operacji administracyjnych przez pomocnika nie są jeszcze wdrożone. Zmiany na serwerach wymagają jawnego zatwierdzenia człowieka.
