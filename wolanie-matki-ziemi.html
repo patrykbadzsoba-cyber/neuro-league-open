@@ -96,6 +96,7 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 </select>
 </label>
 <audio id="liveAudio" controls preload="none" style="display:block;width:100%;margin:18px 0 8px"></audio>
+<button class="live-button" id="liveResume" type="button" hidden>▶ ODTWÓRZ TERAZ</button>
 <div class="live-progress"><div id="liveProgressBar"></div></div>
 <p class="live-small" id="liveProgressText">Po naciśnięciu przycisku głos zacznie powstawać automatycznie. Możesz udostępnić ten adres słuchaczom.</p>
 <div class="voice-guide"><strong>Reżyseria głosu:</strong> dojrzała kobieta mówiąca po polsku, ciepła, głęboka barwa, naturalna wymowa. Narracja zmienia się zależnie od rozdziału: czułość, troska i smutek, mocniejsze błaganie, a później nadzieja. Model jest usługą publiczną i współdzieloną, więc w godzinach dużego ruchu może pojawić się kolejka.</div>
@@ -120,6 +121,6 @@ chapters.forEach((ch,i)=>{
 });
 </script>
 
-<script src="live-narrator.js?v=8" defer></script>
+<script src="live-narrator.js?v=10" defer></script>
 
 </body></html>
