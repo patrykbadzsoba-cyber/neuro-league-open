@@ -77,11 +77,18 @@ function loadVoices(){
  if(!('speechSynthesis' in window)){status.textContent='Ta przeglądarka nie obsługuje odczytu głosowego.';return}
  voices=speechSynthesis.getVoices();
  const polish=voices.filter(v=>/^pl([-_]|$)/i.test(v.lang));
+ const femaleHints=/paulina|anna|ewa|maja|zofia|zosia|joanna|agnieszka|katarzyna|kasia|magdalena|ola|kinga|natalia|aleksandra|alicia|female|woman|sophia|sara|helena|maria/i;
+ const preferred=polish.filter(v=>femaleHints.test(v.name));
  voiceSelect.innerHTML='';
- const list=polish.length?polish:voices;
- list.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' — '+v.lang;voiceSelect.appendChild(o)});
- if(!polish.length){const o=document.createElement('option');o.value='';o.textContent='Brak polskiego głosu — użyj domyślnego';voiceSelect.prepend(o);status.textContent='Nie wykryto polskiego głosu. Możesz zainstalować polski głos w systemie.'}
- else status.textContent='Gotowy. Wykryto '+polish.length+' polski głos/głosy.';
+ if(preferred.length){
+   const sorted=preferred.sort((a,b)=>((/online|natural|neural/i.test(b.name)?1:0)-(/online|natural|neural/i.test(a.name)?1:0)));
+   sorted.forEach(v=>{const o=document.createElement('option');o.value=v.name;o.textContent=v.name+' — '+v.lang;voiceSelect.appendChild(o)});
+   voiceSelect.value=sorted[0].name;
+   status.textContent='Wybrano polski głos kobiecy: '+sorted[0].name+'.';
+ }else{
+   const o=document.createElement('option');o.value='';o.textContent='Brak wykrytego polskiego głosu kobiecego';voiceSelect.appendChild(o);
+   status.textContent='Nie wykryto polskiego głosu kobiecego. Nie uruchomię domyślnego męskiego głosu. Potrzebny jest polski głos kobiecy w systemie albo profesjonalna narracja AI.';
+ }
 }
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 rate.addEventListener('input',()=>rateVal.textContent=Number(rate.value).toFixed(2).replace('.',',')+'×');
@@ -102,6 +109,8 @@ function splitText(text){
 }
 function startAt(i){
  if(!('speechSynthesis' in window)){status.textContent='Brak obsługi syntezy mowy w tej przeglądarce.';return}
+ const selectedVoice=voices.find(v=>v.name===voiceSelect.value&&/^pl([-_]|$)/i.test(v.lang));
+ if(!selectedVoice){status.textContent='Brak polskiego głosu kobiecego na tym urządzeniu. Nie będę odtwarzać przypadkowego głosu męskiego. Połącz profesjonalny głos narracyjny AI.';return}
  runToken++;const token=runToken;speechSynthesis.cancel();queue=[];
  chapters.slice(i).forEach((ch,offset)=>splitText(ch.text).forEach((t,j)=>queue.push({chapter:i+offset,text:t,first:j===0})));
  queueIndex=0;playing=true;paused=false;setActive(i);speakNext(token);
@@ -111,7 +120,7 @@ function speakNext(token){
  if(queueIndex>=queue.length){playing=false;paused=false;status.textContent='Koniec opowieści. Dziękuję, że wysłuchałeś.';progress.style.width='100%';return}
  const item=queue[queueIndex];if(item.first)setActive(item.chapter);
  const utterance=new SpeechSynthesisUtterance(item.text);utterance.lang='pl-PL';utterance.rate=Number(rate.value);
- const chosen=voices.find(v=>v.name===voiceSelect.value);if(chosen)utterance.voice=chosen;
+ utterance.voice=voices.find(v=>v.name===voiceSelect.value);
  utterance.onstart=()=>{status.textContent='Czytam: '+chapters[item.chapter].title};
  utterance.onend=()=>{if(token!==runToken)return;queueIndex++;setTimeout(()=>speakNext(token),420)};
  utterance.onerror=e=>{if(token!==runToken||e.error==='canceled'||e.error==='interrupted')return;status.textContent='Odtwarzanie przerwane. Spróbuj ponownie.';playing=false};
