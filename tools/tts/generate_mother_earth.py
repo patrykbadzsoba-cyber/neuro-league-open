@@ -206,16 +206,16 @@ def emotional_profile(chunk: dict[str, Any]) -> tuple[float, float, float]:
 def synthesize_chunk(
     client: Client, reference: Path, chunk: dict[str, Any], chunk_number: int
 ) -> tuple[int, np.ndarray]:
-    # The current official Space function order is:
-    # text, language, reference audio, exaggeration, temperature, seed, CFG/Pace.
+    # Chatterbox Multilingual TTS V3 order is:
+    # text, reference audio, language, exaggeration, temperature, seed, CFG/Pace.
     exaggeration, temperature, cfg_weight = emotional_profile(chunk)
     last_error: Exception | None = None
     for attempt in range(1, 4):
         try:
             result = client.predict(
                 chunk["text"],
-                "pl",
                 handle_file(str(reference)),
+                "pl",
                 exaggeration,
                 temperature,
                 chunk_number * 7919 + attempt,
