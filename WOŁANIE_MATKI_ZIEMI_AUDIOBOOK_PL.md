@@ -187,21 +187,7 @@ Nie szukajcie poddanych. Szukajcie ludzi, z którymi można rozmawiać. Nie szuk
 
 Życie jest wspólnym mianownikiem. Niech będzie też wspólnym początkiem.
 
-## 12. Co możecie zrobić razem
-
-Zacznijcie blisko. Przy rzece, która przepływa obok waszego domu. W parku, w którym bawią się dzieci. W lesie, który daje schronienie zwierzętom. W budynku, który można ocieplić. W społeczności, która potrzebuje bezpiecznej przestrzeni.
-
-Najpierw poznajcie miejsce. Nie zakładajcie, że wiecie, czego potrzebuje. Zbierajcie wiarygodne dane. Pytajcie tych, którzy tam mieszkają i pracują. Szanujcie przyrodę, przepisy i ludzi.
-
-Potem wybierzcie mały, konkretny cel. Ograniczyć odpady w jednym miejscu. Zbadać stan wody. Odtworzyć fragment rodzimej roślinności. Zmniejszyć zużycie energii. Naprawić to, co jeszcze może służyć.
-
-Zapiszcie, co było przed działaniem. Zapiszcie, co zrobiliście. Wróćcie i sprawdźcie wynik. Gdy popełnicie błąd, powiedzcie o nim. Gdy coś zadziała, pokażcie, dlaczego.
-
-Nie każda dobra inicjatywa musi być wielka. Ale każda, która chce budować zaufanie, powinna być uczciwa.
-
-Od jednego brzegu może zacząć się opowieść, którą poniosą dalej inni.
-
-## 13. Zanim wyłączycie ten głos
+## 12. Zanim wyłączycie ten głos
 
 Za chwilę ta opowieść się skończy. Zostanie cisza. Potem wróci codzienność: wiadomości, rachunki, praca, obowiązki, zmęczenie.
 
