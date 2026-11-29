@@ -182,26 +182,26 @@ def extract_audio(result: Any) -> tuple[int, np.ndarray]:
     raise RuntimeError(f"Unsupported audio response from Chatterbox: {type(result).__name__}")
 
 def emotional_profile(chunk: dict[str, Any]) -> tuple[float, float, float]:
-    """Return expressiveness, temperature and guidance by dramatic scene."""
+    """Expressive but intelligible acting arc, with slower CFG/Pace for drama."""
     chapter = int(chunk["chapter_index"])
     profiles = {
-        0: (0.92, 0.72, 0.48),  # intimate, welcoming opening
-        1: (0.88, 0.70, 0.50),  # memory and tenderness
-        2: (0.82, 0.70, 0.52),  # wonder and quiet beauty
-        3: (0.86, 0.70, 0.52),  # belonging and connection
-        4: (1.00, 0.72, 0.48),  # grief and urgency
-        5: (1.12, 0.74, 0.45),  # deep concern and a direct plea
-        6: (1.18, 0.74, 0.44),  # emotional peak: vulnerable, pleading
-        7: (0.96, 0.70, 0.49),  # gathering strength
-        8: (0.96, 0.70, 0.49),  # hope with honesty
-        9: (0.88, 0.70, 0.52),  # gratitude and remembrance
-        10: (0.88, 0.70, 0.52), # reflective pause
-        11: (0.94, 0.70, 0.50), # invitation to cooperate
-        12: (0.98, 0.72, 0.48), # personal appeal
-        13: (0.96, 0.70, 0.50), # closing: tenderness, dignity and hope
+        0: (0.78, 0.72, 0.34),  # intimate, maternal opening
+        1: (0.80, 0.70, 0.34),  # tenderness and memory
+        2: (0.74, 0.70, 0.36),  # wonder, warmth, soft awe
+        3: (0.78, 0.70, 0.34),  # care and belonging
+        4: (0.92, 0.70, 0.31),  # sadness and rising concern
+        5: (1.02, 0.70, 0.29),  # direct plea, grief held under control
+        6: (1.08, 0.70, 0.28),  # emotional peak: vulnerable pleading
+        7: (0.88, 0.68, 0.33),  # gathering courage
+        8: (0.86, 0.68, 0.34),  # hope without false triumph
+        9: (0.78, 0.68, 0.36),  # gratitude and remembrance
+        10: (0.76, 0.68, 0.36), # reflective quiet
+        11: (0.86, 0.68, 0.34), # invitation to work together
+        12: (0.96, 0.70, 0.30), # personal, urgent appeal
+        13: (1.04, 0.70, 0.29), # last appeal, emotional but intelligible
+        14: (0.92, 0.68, 0.32), # epilogue: tenderness and dignity
     }
-    return profiles.get(chapter, (0.95, 0.72, 0.48))
-
+    return profiles.get(chapter, (0.86, 0.70, 0.33))
 
 def synthesize_chunk(
     client: Client, reference: Path, chunk: dict[str, Any], chunk_number: int
