@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0c1018">
+<meta name="description" content="Interaktywna podróż po ośmiu planetach Układu Słonecznego. Kliknij planetę, poznaj jej opis, cechy i fakty.">
+<title>Planety Układu Słonecznego — NEURO LEAGUE OPEN</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+:root{--space:#0b1018;--panel:#151d29;--line:#394655;--ink:#edf2f6;--soft:#bbc7d1;--teal:#9bcbd5;--rose:#d99ab9}
+body{background:radial-gradient(ellipse at 75% 0%,#283b4a 0,transparent 36%),var(--space);color:var(--ink)}
+.planet-wrap{width:min(1180px,calc(100% - 36px));margin:auto}
+.planet-head{padding:74px 0 34px;max-width:820px}
+.planet-head h1{font:600 clamp(42px,7vw,76px)/1.02 'Space Grotesk',sans-serif;letter-spacing:-.055em;margin:18px 0}
+.planet-head p{max-width:760px;color:var(--soft);font-size:16px;line-height:1.85}
+.planet-note{display:flex;align-items:center;gap:10px;color:#c9d6df;font-size:12px;margin-top:22px}
+.planet-note:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--teal);box-shadow:0 0 12px #9bcbd577}
+.planet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:24px 0 64px}
+.planet-card{appearance:none;text-align:left;width:100%;min-height:280px;padding:20px;border:1px solid #52617188;border-radius:17px;background:linear-gradient(150deg,#182331,#111925);color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;transition:transform .2s,border-color .2s,background .2s}
+.planet-card:hover{transform:translateY(-4px);border-color:#9bcbd5aa;background:linear-gradient(150deg,#1d2b38,#141d29)}
+.planet-card:focus-visible,.planet-dialog button:focus-visible{outline:3px solid var(--teal);outline-offset:4px}
+.planet-art{width:132px;height:132px;align-self:center;position:relative;margin:2px auto 18px;display:grid;place-items:center;filter:drop-shadow(0 14px 18px #0007)}
+.planet-sphere{width:100%;height:100%;display:block;border-radius:50%;position:relative;overflow:hidden;box-shadow:inset -18px -12px 25px #0008,inset 9px 8px 18px #ffffff28,0 0 30px #ffffff0b}
+.planet-sphere:before{content:"";position:absolute;inset:-12%;border-radius:50%;background:repeating-linear-gradient(165deg,transparent 0 13px,#ffffff16 14px 17px,transparent 18px 28px);mix-blend-mode:soft-light;opacity:.75}
+.mercury{background:radial-gradient(circle at 30% 25%,#c6c3b9,#77766f 42%,#3c4145 78%,#252a30)}
+.venus{background:radial-gradient(circle at 30% 25%,#f1d7a1,#c28b50 48%,#875735 78%,#4a3027)}
+.earth{background:radial-gradient(circle at 30% 25%,#d5f4ff,#398bc1 43%,#17456f 78%,#0b1d38)}
+.earth:before{background:radial-gradient(ellipse at 30% 35%,#6da76b 0 10%,transparent 11%),radial-gradient(ellipse at 66% 55%,#77a86c 0 13%,transparent 14%),radial-gradient(ellipse at 48% 75%,#8bbd76 0 7%,transparent 8%),repeating-linear-gradient(160deg,transparent 0 19px,#ffffff2b 20px 23px,transparent 24px 40px)}
+.mars{background:radial-gradient(circle at 30% 25%,#efb18b,#c45c3d 48%,#813b2f 78%,#3f2526)}
+.jupiter{background:radial-gradient(circle at 30% 25%,#f2d8ae,#c89d72 40%,#92694e 75%,#493d39)}
+.jupiter:before{background:repeating-linear-gradient(0deg,#f4d8b355 0 9px,#835d4c55 10px 17px,#ead0ad55 18px 27px,transparent 28px 34px)}
+.saturn{background:radial-gradient(circle at 30% 25%,#f4e0b7,#c8a978 48%,#92704d 78%,#554536)}
+.saturn-ring{position:absolute;width:180px;height:54px;border:12px solid #d9c49a99;border-left-color:#a88e6c99;border-right-color:#f1dfb5aa;border-radius:50%;transform:rotate(-23deg);z-index:2;box-shadow:0 0 12px #0007}
+.uranus{background:radial-gradient(circle at 30% 25%,#d5ffff,#86cbd2 48%,#438c9b 78%,#234b5c)}
+.neptune{background:radial-gradient(circle at 30% 25%,#9abfff,#3266c4 48%,#17347d 78%,#101a45)}
+.pluto{background:radial-gradient(circle at 30% 25%,#e5c7a9,#b88b6f 48%,#795c51 78%,#3e3436)}
+.planet-order{font-size:10px;letter-spacing:.15em;color:var(--teal);text-transform:uppercase}
+.planet-card h2{font:600 22px/1.15 'Space Grotesk',sans-serif;margin:8px 0}
+.planet-card p{font-size:12px;line-height:1.65;color:#c1ccd6;margin:0 0 15px}
+.planet-open{margin-top:auto;color:#d9e9ee;font-size:12px;font-weight:700;border-bottom:1px solid #9bcbd588;padding-bottom:4px}
+.planet-section-label{padding:15px 0 0;color:var(--teal);font-size:11px;letter-spacing:.18em;text-transform:uppercase}
+.planet-dialog{width:min(680px,calc(100% - 28px));max-height:min(86vh,850px);overflow:auto;border:1px solid #6d8292;border-radius:20px;background:#121b27;color:var(--ink);padding:0;box-shadow:0 28px 100px #000b}
+.planet-dialog::backdrop{background:#03070dcc;backdrop-filter:blur(7px)}
+.dialog-inner{padding:clamp(22px,5vw,38px)}
+.dialog-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.dialog-kicker{color:var(--teal);font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.dialog-close{border:1px solid #657686;background:#202d39;color:#edf2f6;border-radius:50%;width:40px;height:40px;font-size:22px;cursor:pointer}
+.dialog-planet{display:flex;align-items:center;gap:22px;margin:22px 0}
+.dialog-planet .planet-art{width:108px;height:108px;flex:0 0 108px;margin:0}
+.dialog-title{font:600 clamp(30px,5vw,44px)/1.05 'Space Grotesk',sans-serif;margin:0 0 8px}
+.dialog-subtitle{font-size:13px;color:var(--teal)}
+.dialog-description{font-size:15px;line-height:1.9;color:#d2dbe3}
+.dialog-facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.fact{padding:13px;border:1px solid #445565;border-radius:12px;background:#192431}
+.fact b{display:block;color:#9bcbd5;font-size:10px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.fact span{font-size:13px;line-height:1.45}
+.dialog-extra{padding:17px;border-left:2px solid var(--rose);background:#d99ab90c;border-radius:0 10px 10px 0;color:#d4dce3;font-size:13px;line-height:1.8}
+.dialog-source{display:inline-flex;margin-top:19px;color:#b5dce3;font-size:12px;text-decoration:underline;text-underline-offset:4px}
+.planet-foot{border-top:1px solid #ffffff1a;padding:24px 0 60px;color:#aebbc7;font-size:12px;line-height:1.8}
+.planet-foot a{color:#b5dce3;text-decoration:underline}
+@media(max-width:900px){.planet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.planet-wrap{width:calc(100% - 28px)}.planet-head{padding-top:48px}.planet-grid{gap:10px}.planet-card{padding:14px;min-height:260px}.planet-art{width:108px;height:108px}.saturn-ring{width:145px;height:44px;border-width:9px}.planet-card h2{font-size:19px}.dialog-facts{grid-template-columns:1fr}.dialog-planet{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.planet-card{transition:none}.planet-card:hover{transform:none}}
+</style>
+</head>
+<body>
+<header class="site-header">
+<a class="brand" href="index.html"><span class="brand-mark">N<span>·</span></span><span class="brand-name">NEURO LEAGUE <b>OPEN</b></span></a>
+<nav><a href="index.html">Strona główna</a><a href="#planety">Planety</a><a href="#planety-karlowate">Planety karłowate</a></nav>
+</header>
+<main class="planet-wrap">
+<section class="planet-head">
+<div class="section-kicker">POZNAJ NASZ KOSMICZNY DOM</div>
+<h1>Nie tylko patrz.<br><span class="gradient-text">Odkrywaj.</span></h1>
+<p>Każda planeta to inny świat — z własną atmosferą, krajobrazem, temperaturą i historią. Wybierz ją, aby przeczytać opis i poznać najważniejsze fakty. Ilustracje są schematyczne, a nie w skali.</p>
+<div class="planet-note">Kliknij dowolną planetę. Otworzy się jej opis.</div>
+</section>
+<div class="planet-section-label" id="planety">OSIEM PLANET UKŁADU SŁONECZNEGO</div>
+<section class="planet-grid" aria-label="Osiem planet Układu Słonecznego">
+<button class="planet-card" type="button" data-planet="mercury" aria-haspopup="dialog"><span class="planet-art"><span class="planet-sphere mercury"></span></span><span class="planet-order">01 · Najbliżej Słońca</span><h2>Merkury</h2><p>Mały, skalisty świat pełen kraterów.</p><span class="planet-open">Kliknij, aby poznać Merkurego ↗</span></button>
+<button class="planet-card" type="button" data-planet="venus" aria-haspopup="dialog"><span class="planet-art"><span class="planet-sphere venus"></span></span><span class="planet-order">02 · Najgorętsza planeta</span><h2>Wenus</h2><p>Gęsta atmosfera i ekstremalne temperatury.</p><span class="planet-open">Kliknij, aby poznać Wenus ↗</span></button>
+<button class="planet-card" type="button" data-planet="earth" aria-haspopup="dialog"><span class="planet-art"><span class="planet-sphere earth"></span></span><span class="planet-order">03 · Nasz dom</span><h2>Ziemia</h2><p>Znany nam świat oceanów, atmosfery i życia.</p><span class="planet-open">Kliknij, aby poznać Ziemię ↗</span></button>
+<button class="planet-card" type="button" data-planet="mars" aria-haspopup="dialog"><span class="planet-art"><span class="planet-sphere mars"></span></span><span class="planet-order">04 · Czerwona planeta</span><h2>Mars</h2><p>Chłodna pustynia z dawnymi śladami wody.</p><span class="planet-open">Kliknij, aby poznać Marsa ↗</span></button>
+<button class="planet-card" type="button" data-planet="jupiter" aria-haspopup="dialog"><span class="planet-art"><span class="planet-sphere jupiter"></span></span><span class="planet-order">05 · Największa planeta</span><h2>Jowisz</h2><p>Olbrzym gazowy z potężnymi burzami.</p><span class="planet-open">Kliknij, aby poznać Jowisza ↗</span></button>
+<button class="planet-card" type="button" data-planet="saturn" aria-haspopup="dialog"><span class="planet-art"><span class="saturn-ring"></span><span class="planet-sphere saturn"></span></span><span class="planet-order">06 · Świat pierścieni</span><h2>Saturn</h2><p>Gazowy olbrzym otoczony rozległymi pierścieniami.</p><span class="planet-open">Kliknij, aby poznać Saturna ↗</span></button>
+<button class="planet-card" type="button" data-planet="uranus" aria-haspopup="dialog"><span class="planet-art"><span class="planet-sphere uranus"></span></span><span class="planet-order">07 · Lodowy olbrzym</span><h2>Uran</h2><p>Chłodny świat obracający się niemal na boku.</p><span class="planet-open">Kliknij, aby poznać Urana ↗</span></button>
+<button class="planet-card" type="button" data-planet="neptune" aria-haspopup="dialog"><span class="planet-art"><span class="planet-sphere neptune"></span></span><span class="planet-order">08 · Najdalsza planeta</span><h2>Neptun</h2><p>Odległy lodowy olbrzym z bardzo silnymi wiatrami.</p><span class="planet-open">Kliknij, aby poznać Neptuna ↗</span></button>
+</section>
+<div class="planet-section-label" id="planety-karlowate">DODATKOWY ŚWIAT</div>
+<section class="planet-grid" aria-label="Planeta karłowata">
+<button class="planet-card" type="button" data-planet="pluto" aria-haspopup="dialog"><span class="planet-art"><span class="planet-sphere pluto"></span></span><span class="planet-order">Planeta karłowata</span><h2>Pluton</h2><p>Mały lodowy świat w odległym Pasie Kuipera.</p><span class="planet-open">Kliknij, aby poznać Plutona ↗</span></button>
+</section>
+<footer class="planet-foot">
+<strong>Jak czytać tę stronę?</strong> Opisy są krótkim wprowadzeniem popularnonaukowym. Ilustracje planet są autorskimi, schematycznymi wizualizacjami CSS — nie fotografiami NASA i nie przedstawiają rzeczywistej skali. Dane i klasyfikację sprawdzaj w materiałach <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">NASA — About the Planets</a> oraz <a href="https://science.nasa.gov/solar-system/solar-system-facts/" target="_blank" rel="noopener noreferrer">NASA — Solar System Facts</a>.
+</footer>
+</main>
+<dialog class="planet-dialog" id="planetDialog" aria-labelledby="dialogTitle">
+<div class="dialog-inner">
+<div class="dialog-top"><span class="dialog-kicker">KARTA ŚWIATA · NEURO LEAGUE OPEN</span><button class="dialog-close" type="button" aria-label="Zamknij opis">×</button></div>
+<div class="dialog-planet"><span class="planet-art" id="dialogArt"></span><div><h2 class="dialog-title" id="dialogTitle"></h2><div class="dialog-subtitle" id="dialogSubtitle"></div></div></div>
+<p class="dialog-description" id="dialogDescription"></p>
+<div class="dialog-facts" id="dialogFacts"></div>
+<div class="dialog-extra" id="dialogExtra"></div>
+<a class="dialog-source" href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">Źródło i dalsza lektura: NASA — About the Planets ↗</a>
+</div>
+</dialog>
+<script>
+const planets={
+mercury:{name:"Merkury",subtitle:"Pierwsza planeta od Słońca · planeta skalista",description:"Merkury krąży najbliżej Słońca i jest najmniejszą planetą Układu Słonecznego. Jego powierzchnia jest mocno pokryta kraterami, przypominając Księżyc. Prawie nie ma atmosfery, która mogłaby zatrzymywać ciepło, dlatego temperatury między oświetloną i nocną stroną bardzo się różnią.",facts:[["Pozycja","1. od Słońca"],["Rok","88 dni ziemskich"],["Typ","Skalista"]],extra:"Merkury nie ma naturalnych księżyców. Mimo że jest najbliżej Słońca, nie jest najgorętszą planetą — tę rolę ma Wenus dzięki bardzo silnemu efektowi cieplarnianemu.",cls:"mercury"},
+venus:{name:"Wenus",subtitle:"Druga planeta od Słońca · planeta skalista",description:"Wenus jest podobna rozmiarem do Ziemi, ale jej warunki powierzchniowe są skrajnie nieprzyjazne. Gęsta atmosfera, zdominowana przez dwutlenek węgla, zatrzymuje ciepło. Powierzchnię skrywają grube warstwy chmur, a ciśnienie przy gruncie jest ogromne.",facts:[["Pozycja","2. od Słońca"],["Rok","225 dni ziemskich"],["Typ","Skalista"]],extra:"Wenus jest najgorętszą planetą Układu Słonecznego. Jej bardzo powolny obrót odbywa się w kierunku przeciwnym do obrotu większości planet.",cls:"venus"},
+earth:{name:"Ziemia",subtitle:"Trzecia planeta od Słońca · nasz dom",description:"Ziemia ma ciekłą wodę na powierzchni, atmosferę bogatą w azot i tlen oraz temperatury, które umożliwiają istnienie znanych nam ekosystemów. To jedyny świat, na którym potwierdziliśmy istnienie życia. Oceany, gleby, atmosfera i różnorodność biologiczna tworzą połączony system podtrzymujący życie.",facts:[["Pozycja","3. od Słońca"],["Rok","365,25 dnia"],["Naturalny księżyc","1"]],extra:"Ziemia nie jest tylko miejscem zamieszkania człowieka. Jesteśmy częścią jej biosfery i zależymy od stabilności klimatu, obiegu wody, zdrowych gleb i sieci życia. Dlatego ochrona planety oznacza ochronę warunków, od których zależy nasze wspólne istnienie.",cls:"earth"},
+mars:{name:"Mars",subtitle:"Czwarta planeta od Słońca · planeta skalista",description:"Mars to chłodny, pustynny świat o cienkiej atmosferze. Jego rdzawy kolor pochodzi od związków żelaza w pyle i skałach. Na powierzchni znajdują się ogromne wulkany, kaniony i ślady dawnych przepływów wody. Dziś woda występuje tam głównie w postaci lodu.",facts:[["Pozycja","4. od Słońca"],["Rok","687 dni ziemskich"],["Naturalne księżyce","2"]],extra:"Mars jest jednym z głównych celów badań planetarnych. Łaziki i orbitery szukają śladów dawnego środowiska, które mogło sprzyjać życiu mikrobiologicznemu — nie znaleziono jednak potwierdzenia życia na Marsie.",cls:"mars"},
+jupiter:{name:"Jowisz",subtitle:"Piąta planeta od Słońca · gazowy olbrzym",description:"Jowisz jest największą planetą Układu Słonecznego. Nie ma stałej powierzchni podobnej do ziemskiej — jego widoczne warstwy to rozległa atmosfera z pasami chmur i potężnymi burzami. Najbardziej znanym układem burzowym jest Wielka Czerwona Plama.",facts:[["Pozycja","5. od Słońca"],["Rok","około 11,9 roku"],["Typ","Gazowy olbrzym"]],extra:"Jowisz ma liczne księżyce, w tym Europę, pod której lodową skorupą może znajdować się ocean ciekłej wody. To jeden z powodów, dla których system Jowisza jest ważnym celem badań astrobiologicznych.",cls:"jupiter"},
+saturn:{name:"Saturn",subtitle:"Szósta planeta od Słońca · gazowy olbrzym",description:"Saturn jest drugim co do wielkości gazowym olbrzymem. Najbardziej charakterystyczne są jego pierścienie, zbudowane głównie z cząstek lodu, pyłu i skalnych odłamków. Choć z daleka wyglądają jak jednolite obręcze, składają się z ogromnej liczby osobnych fragmentów.",facts:[["Pozycja","6. od Słońca"],["Rok","około 29,4 roku"],["Typ","Gazowy olbrzym"]],extra:"Księżyc Saturna, Enceladus, wyrzuca w przestrzeń strumienie materii z podpowierzchniowego oceanu. Tytan ma gęstą atmosferę i jeziora ciekłych węglowodorów. Oba światy są wyjątkowo interesujące dla nauki.",cls:"saturn"},
+uranus:{name:"Uran",subtitle:"Siódma planeta od Słońca · lodowy olbrzym",description:"Uran jest lodowym olbrzymem o niebieskozielonym kolorze, który wiąże się z obecnością metanu w atmosferze. Jego oś obrotu jest silnie przechylona, przez co planeta obraca się jakby toczyła się po orbicie. Wnętrze zawiera gorące, gęste materiały określane w astronomii jako lodowe.",facts:[["Pozycja","7. od Słońca"],["Rok","około 84 lata"],["Typ","Lodowy olbrzym"]],extra:"Silne nachylenie osi Urana powoduje bardzo długie sezony. Każdy biegun przez znaczną część obiegu doświadcza wieloletniego dnia lub nocy.",cls:"uranus"},
+neptune:{name:"Neptun",subtitle:"Ósma planeta od Słońca · lodowy olbrzym",description:"Neptun jest najdalszą z ośmiu planet Układu Słonecznego. To lodowy olbrzym o głębokim niebieskim kolorze i dynamicznej atmosferze. W jego chmurach obserwuje się bardzo silne wiatry i zmienne układy burzowe.",facts:[["Pozycja","8. od Słońca"],["Rok","około 165 lat"],["Typ","Lodowy olbrzym"]],extra:"Neptun potrzebuje około 165 lat ziemskich, by okrążyć Słońce. Od jego odkrycia w 1846 roku do pierwszego pełnego obiegu minęło ponad 160 lat.",cls:"neptune"},
+pluto:{name:"Pluton",subtitle:"Planeta karłowata · Pas Kuipera",description:"Pluton jest niewielkim, lodowym światem położonym w Pasie Kuipera za orbitą Neptuna. Ma góry z lodu wodnego, równiny z zamarzniętego azotu i cienką atmosferę, która zmienia się wraz z jego odległością od Słońca.",facts:[["Klasyfikacja","Planeta karłowata"],["Rok","248 lat ziemskich"],["Znany księżyc","Charon i 4 mniejsze"]],extra:"W 2006 roku Międzynarodowa Unia Astronomiczna sklasyfikowała Plutona jako planetę karłowatą. To nie umniejsza jego znaczenia naukowego — misja New Horizons pokazała złożony krajobraz tego odległego świata.",cls:"pluto"}
+};
+const dialog=document.getElementById("planetDialog");
+const closeButton=dialog.querySelector(".dialog-close");
+function openPlanet(key){
+ const p=planets[key];if(!p)return;
+ document.getElementById("dialogTitle").textContent=p.name;
+ document.getElementById("dialogSubtitle").textContent=p.subtitle;
+ document.getElementById("dialogDescription").textContent=p.description;
+ document.getElementById("dialogExtra").textContent=p.extra;
+ const art=document.getElementById("dialogArt");art.replaceChildren();
+ const sphere=document.createElement("span");sphere.className="planet-sphere "+p.cls;art.append(sphere);
+ if(key==="saturn"){const ring=document.createElement("span");ring.className="saturn-ring";art.append(ring);}
+ const facts=document.getElementById("dialogFacts");facts.replaceChildren();
+ p.facts.forEach(([label,value])=>{const item=document.createElement("div");item.className="fact";const b=document.createElement("b");b.textContent=label;const span=document.createElement("span");span.textContent=value;item.append(b,span);facts.append(item);});
+ if(typeof dialog.showModal==="function")dialog.showModal();
+}
+document.querySelectorAll("[data-planet]").forEach(button=>button.addEventListener("click",()=>openPlanet(button.dataset.planet)));
+closeButton.addEventListener("click",()=>dialog.close());
+dialog.addEventListener("click",event=>{if(event.target===dialog)dialog.close();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&dialog.open)dialog.close();});
+</script>
+</body>
+</html>
