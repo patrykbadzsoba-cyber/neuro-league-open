@@ -361,7 +361,7 @@ function buildPlanet(key){
  const facts=document.getElementById('factGrid');facts.replaceChildren();
  p.facts.forEach(([label,value])=>{const el=document.createElement('div');el.className='fact';const b=document.createElement('b');b.textContent=label;const span=document.createElement('span');span.textContent=value;el.append(b,span);facts.append(el);});
  document.querySelectorAll('[data-select]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.select===key)));
- currentKey=key;updateZoomReadout();const detailsButton=document.getElementById('openNasaDetails');if(detailsButton)detailsButton.textContent='⌕ Zobacz zdjęcia i szczegółowe dane: '+p.name;
+ currentKey=key;updateZoomReadout();
 }
 function updateZoomReadout(){const p=data[currentKey];const factor=Math.max(1,Math.min(9,(p.size*4.2+1)/controls.getDistance()));document.getElementById('zoomReadout').textContent='POZIOM '+factor.toFixed(1)+'×';}
 try{
