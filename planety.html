@@ -62,6 +62,19 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 .planet-choice small{font-size:10px}
 @media(max-width:900px){.planet-selector{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:540px){.selector-heading{align-items:flex-start;flex-direction:column;gap:5px}.planet-selector{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.planet-choice{min-height:122px}.planet-thumb{width:58px;height:58px}}
+
+.saturn-photo-section{margin:0 0 64px;padding:clamp(22px,4vw,38px);border:1px solid #526a7a88;border-radius:18px;background:linear-gradient(140deg,#131f2b,#0c141e)}
+.saturn-photo-section h2{font:600 clamp(25px,4vw,38px)/1.12 'Space Grotesk',sans-serif;margin:12px 0}
+.saturn-photo-section>p{color:#bdcbd5;font-size:13px;line-height:1.8;max-width:800px}
+.saturn-photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin-top:20px}
+.saturn-photo{display:block;overflow:hidden;border-radius:13px;border:1px solid #526a7a88;background:#0b111a;color:#edf4f8;text-decoration:none}
+.saturn-photo img{display:block;width:100%;height:260px;object-fit:contain;background:#03060a}
+.saturn-photo span{display:block;padding:13px 15px}
+.saturn-photo b{display:block;font-size:13px}
+.saturn-photo small{display:block;margin-top:5px;color:#aebfca;font-size:11px}
+.saturn-photo-credit{font-size:11px!important;color:#9fb2bf!important}
+.saturn-photo-credit a{color:#b9e3eb}
+@media(max-width:650px){.saturn-photo-grid{grid-template-columns:1fr}.saturn-photo img{height:220px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -108,6 +121,23 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <div class="planet-extra" id="planetExtra"></div>
 <div class="source-line">Mapy tekstur planet: Solar System Scope (CC BY 4.0), oparte na danych wysokościowych i obrazowaniu NASA; nie są to surowe fotografie ani dokładne mapy naukowe. <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Źródło i licencja tekstur</a>. Zdjęcia z misji kosmicznych: <a href="https://science.nasa.gov/photojournal/galleries/" target="_blank" rel="noopener noreferrer">NASA Photojournal — galerie planet</a>. Dalsze informacje: <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">NASA — About the Planets</a>.</div>
 </section>
+<section class="saturn-photo-section" aria-label="Autentyczne zdjęcia Saturna i jego księżyców">
+ <div class="kicker">PRAWDZIWE OBRAZY Z MISJI KOSMICZNYCH</div>
+ <h2>Saturn widziany przez sondy i teleskopy</h2>
+ <p>Model 3D pokazuje uproszczony układ orbit. Poniżej są rzeczywiste obrazy wykonane przez NASA — nie ilustracje ani wygenerowane tekstury.</p>
+ <div class="saturn-photo-grid">
+  <a class="saturn-photo" href="https://science.nasa.gov/photojournal/circling-satellites/" target="_blank" rel="noopener noreferrer">
+   <img loading="lazy" decoding="async" src="https://assets.science.nasa.gov/dynamicimage/assets/science/psd/photojournal/pia/pia09/pia09773/PIA09773.jpg?crop=faces%2Cfocalpoint&fit=clip&h=821&w=866" alt="Saturn i jego pierścienie z księżycami Tethys, Pandora i Mimas na zdjęciu sondy Cassini">
+   <span><b>Saturn i trzy księżyce</b><small>Cassini · NASA/JPL · 2007</small></span>
+  </a>
+  <a class="saturn-photo" href="https://science.nasa.gov/asset/webb/saturn-wfc3-uvis/" target="_blank" rel="noopener noreferrer">
+   <img loading="lazy" decoding="async" src="https://assets.science.nasa.gov/dynamicimage/assets/science/missions/webb/science/2026/03/STScI-01KJTMQ11K4W523MM5ZYTHMKW1.jpg?fit=clip&h=1313&w=1313" alt="Saturn z pierścieniami oraz księżycami Janus, Mimas i Epimetheus na zdjęciu Hubble'a">
+   <span><b>Saturn i księżyce Janus, Mimas, Epimetheus</b><small>Hubble · NASA/ESA/STScI · obserwacja 2024</small></span>
+  </a>
+ </div>
+ <p class="saturn-photo-credit">Zdjęcia: NASA/JPL/Space Science Institute oraz NASA/ESA/STScI. <a href="https://science.nasa.gov/mission/cassini/multimedia/images/" target="_blank" rel="noopener noreferrer">Galeria misji Cassini</a>.</p>
+</section>
+
 </main>
 <script type="module">
 import * as THREE from 'three';
@@ -192,14 +222,14 @@ function buildPlanet(key){
   ringMesh=new THREE.Mesh(ringGeo,ringMat);ringMesh.rotation.x=Math.PI/2.35;ringMesh.rotation.y=.12;ringMesh.renderOrder=2;planetGroup.add(ringMesh);
   saturnOrbitGroup=new THREE.Group();saturnOrbitGroup.rotation.copy(ringMesh.rotation);planetGroup.add(saturnOrbitGroup);
   const moonSpecs=[
-   {name:'Mimas',orbit:1.55,r:.045,color:'#c9c5b9',speed:.019,info:'Mimas ma około 396 km średnicy. Jego wielki krater Herschel sprawia, że przypomina Gwiazdę Śmierci.'},
-   {name:'Enceladus',orbit:1.9,r:.055,color:'#e8e8df',speed:.015,info:'Enceladus ma lodową powierzchnię i wyrzuca gejzery materii z okolic południowego bieguna. Pod lodem znajduje się globalny ocean.'},
-   {name:'Tethys',orbit:2.35,r:.065,color:'#b9b8b0',speed:.012,info:'Tethys to lodowy księżyc o średnicy około 1062 km. Wyróżnia go ogromny krater Odyseusz i długa dolina Ithaca Chasma.'},
-   {name:'Dione',orbit:2.85,r:.07,color:'#c9c6bc',speed:.0095,info:'Dione ma około 1123 km średnicy. Na jego powierzchni widać jasne, lodowe struktury i liczne kratery.'},
-   {name:'Rhea',orbit:3.75,r:.085,color:'#c4c1b8',speed:.007,info:'Rhea jest drugim co do wielkości księżycem Saturna. To lodowy, silnie pokryty kraterami świat o średnicy około 1528 km.'},
-   {name:'Titan',orbit:6.0,r:.19,color:'#d5a45d',speed:.0038,info:'Titan ma gęstą atmosferę azotową, jeziora i morza ciekłego metanu oraz etanu. Pod jego powierzchnią może znajdować się ocean wody.'},
-   {name:'Hyperion',orbit:7.2,r:.06,color:'#a9957e',speed:.0028,info:'Hyperion ma nieregularny kształt i porowatą, gąbczastą powierzchnię. Obraca się chaotycznie.'},
-   {name:'Iapetus',orbit:8.1,r:.09,color:'#b9aa91',speed:.0018,info:'Iapetus ma niezwykły kontrast między bardzo ciemną i jasną półkulą oraz charakterystyczny równikowy grzbiet.'}
+   {name:'Mimas',orbit:1.5,r:.045,color:'#c9c5b9',speed:.019,info:'Mimas ma około 396 km średnicy. Jego wielki krater Herschel sprawia, że przypomina Gwiazdę Śmierci.'},
+   {name:'Enceladus',orbit:1.8,r:.055,color:'#e8e8df',speed:.015,info:'Enceladus ma lodową powierzchnię i wyrzuca gejzery materii z okolic południowego bieguna. Pod lodem znajduje się globalny ocean.'},
+   {name:'Tethys',orbit:2.1,r:.065,color:'#b9b8b0',speed:.012,info:'Tethys to lodowy księżyc o średnicy około 1062 km. Wyróżnia go ogromny krater Odyseusz i długa dolina Ithaca Chasma.'},
+   {name:'Dione',orbit:2.5,r:.07,color:'#c9c6bc',speed:.0095,info:'Dione ma około 1123 km średnicy. Na jego powierzchni widać jasne, lodowe struktury i liczne kratery.'},
+   {name:'Rhea',orbit:3.3,r:.085,color:'#c4c1b8',speed:.007,info:'Rhea jest drugim co do wielkości księżycem Saturna. To lodowy, silnie pokryty kraterami świat o średnicy około 1528 km.'},
+   {name:'Titan',orbit:4.2,r:.19,color:'#d5a45d',speed:.0038,info:'Titan ma gęstą atmosferę azotową, jeziora i morza ciekłego metanu oraz etanu. Pod jego powierzchnią może znajdować się ocean wody.'},
+   {name:'Hyperion',orbit:4.8,r:.06,color:'#a9957e',speed:.0028,info:'Hyperion ma nieregularny kształt i porowatą, gąbczastą powierzchnię. Obraca się chaotycznie.'},
+   {name:'Iapetus',orbit:5.5,r:.09,color:'#b9aa91',speed:.0018,info:'Iapetus ma niezwykły kontrast między bardzo ciemną i jasną półkulą oraz charakterystyczny równikowy grzbiet.'}
   ];
   saturnMoons=[];
   moonSpecs.forEach((m,index)=>{
@@ -226,7 +256,7 @@ function buildPlanet(key){
   const ringGeo=new THREE.RingGeometry(p.size*1.35,p.size*1.85,100);const ringMat=new THREE.MeshStandardMaterial({color:0x9fc6c6,side:THREE.DoubleSide,transparent:true,opacity:.42});ringMesh=new THREE.Mesh(ringGeo,ringMat);ringMesh.rotation.x=Math.PI/2.15;planetGroup.add(ringMesh);
  }
  const glowGeo=new THREE.SphereGeometry(p.size*1.018,64,48);const glowMat=new THREE.MeshBasicMaterial({color:key==='earth'?0x6bb9ff:0x9dbbdb,transparent:true,opacity:.055,side:THREE.BackSide});glowMesh=new THREE.Mesh(glowGeo,glowMat);planetGroup.add(glowMesh);
- camera.position.set(0,p.size*1.1,key==='saturn'?p.size*15:Math.max(p.size*3.8,4.3));controls.target.set(0,0,0);controls.minDistance=p.size*1.25;controls.maxDistance=key==='saturn'?p.size*24:p.size*8+3;controls.update();
+ camera.fov=key==='saturn'?65:38;camera.updateProjectionMatrix();camera.position.set(0,p.size*1.1,key==='saturn'?p.size*15:Math.max(p.size*3.8,4.3));controls.target.set(0,0,0);controls.minDistance=p.size*1.25;controls.maxDistance=key==='saturn'?p.size*22:p.size*8+3;controls.update();
  document.getElementById('viewerName').textContent=p.name.toLocaleUpperCase('pl')+' · MODEL 3D';
  document.getElementById('planetTitle').textContent=p.name;
  document.getElementById('planetSubtitle').textContent=p.subtitle;
