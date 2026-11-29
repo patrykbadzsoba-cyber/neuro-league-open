@@ -116,6 +116,11 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 .provenance-note{font-size:10px!important;color:#8fa3b1!important;margin-top:15px!important}
 @media(max-width:760px){.deep-grid{grid-template-columns:1fr}.nasa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nasa-item img{height:150px}}
 @media(max-width:480px){.nasa-grid{grid-template-columns:1fr}.nasa-item img{height:190px}.viewer-controls label{width:100%;justify-content:center}}
+
+.viewer-mode-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.viewer-mode{border:1px solid #647b8b66;border-radius:999px;background:#101d2a;color:#c4d1dc;padding:9px 13px;font:600 11px 'DM Sans',sans-serif;cursor:pointer}
+.viewer-mode.active{background:linear-gradient(120deg,#153c50,#26364b);border-color:#7ad8e9;color:#fff;box-shadow:0 0 18px #00d4ff20}
+@media(max-width:760px){.viewer-top{flex-wrap:wrap;gap:10px}.viewer-mode-actions{order:3;width:100%}.viewer-status{margin-left:auto}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -132,7 +137,7 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <div class="interaction-hint"><span>Jeden palec / przeciągnij — obracanie</span><span>Dwa palce / kółko myszy — przybliżanie</span><span>Automatyczny obrót — można zatrzymać</span></div>
 </section>
 <section id="planetarium" class="viewer-shell" aria-label="Interaktywny model planety w trzech wymiarach">
-<div class="viewer-top"><strong id="viewerName">ZIEMIA · MODEL 3D</strong><span class="viewer-status" id="viewerStatus">Ładowanie sceny 3D…</span></div>
+<div class="viewer-top"><strong id="viewerName">ZIEMIA · MODEL 3D</strong><div class="viewer-mode-actions"><button type="button" id="solarMode" class="viewer-mode active" aria-pressed="true">Układ Słoneczny</button><button type="button" id="galaxyMode" class="viewer-mode" aria-pressed="false">Droga Mleczna 360°</button></div><span class="viewer-status" id="viewerStatus">Ładowanie sceny 3D…</span></div>
 <canvas id="planetCanvas" tabindex="0" aria-label="Model planety 3D. Przeciągnij, aby obracać."></canvas>
 <div class="viewer-error" id="viewerError">Nie udało się uruchomić grafiki 3D w tej przeglądarce. Spróbuj włączyć obsługę WebGL lub otworzyć stronę w innej przeglądarce.</div>
 <div class="viewer-controls">
@@ -174,6 +179,9 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <h2>Chcesz zobaczyć więcej?</h2>
 <p>Podstawowe planety są dostępne od razu w planetarium. Poniższe zewnętrzne archiwa są opcjonalne — otwierają się dopiero, gdy sam wybierzesz źródło.</p>
 <div class="source-hub">
+<a href="https://www.spitzer.caltech.edu/explore/glimpse360" target="_blank" rel="noopener noreferrer">Droga Mleczna 360° · NASA Spitzer GLIMPSE ↗</a>
+<a href="https://svs.gsfc.nasa.gov/12021/" target="_blank" rel="noopener noreferrer">Jowisz · globalne mapy Hubble ↗</a>
+<a href="https://svs.gsfc.nasa.gov/30348" target="_blank" rel="noopener noreferrer">Saturn · mozaika Cassini ↗</a>
 <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Mapy planetarne · Solar System Scope ↗</a>
 <a href="https://science.nasa.gov/photojournal/galleries/" target="_blank" rel="noopener noreferrer">Zdjęcia misji · NASA Photojournal ↗</a>
 <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">Planety · NASA ↗</a>
@@ -188,6 +196,7 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+let galaxySphere=null,galaxyTexture=null,galaxyModeActive=false,selectorDisplay='',selectorHeadingDisplay='',descriptionDisplay='';
 
 const data={
 mercury:{name:'Merkury',subtitle:'Pierwsza planeta od Słońca · planeta skalista',description:'Merkury krąży najbliżej Słońca i jest najmniejszą planetą Układu Słonecznego. Jego powierzchnia jest mocno pokryta kraterami. Prawie nie ma atmosfery, która mogłaby zatrzymywać ciepło, dlatego temperatury między oświetloną i nocną stroną bardzo się różnią.',facts:[['Pozycja','1. od Słońca'],['Rok','88 dni ziemskich'],['Typ','Skalista']],extra:'Merkury nie ma naturalnych księżyców. Mimo że jest najbliżej Słońca, nie jest najgorętszą planetą — tę rolę ma Wenus dzięki bardzo silnemu efektowi cieplarnianemu.',color:'#99958b',size:.39,kind:'rock'},
@@ -264,6 +273,67 @@ function makeProceduralTexture(key){
 function addStars(){
  const positions=[];for(let i=0;i<520;i++){const r=25+Math.random()*80,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);positions.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const mat=new THREE.PointsMaterial({color:0xc7deef,size:.11,transparent:true,opacity:.8,sizeAttenuation:true});scene.add(new THREE.Points(geo,mat));
+}
+
+async function showMilkyWay(){
+ if(galaxyModeActive)return;
+ galaxyModeActive=true;
+ const selector=document.querySelector('.planet-selector'),heading=document.querySelector('.selector-heading'),description=document.getElementById('opis');
+ if(selector){selectorDisplay=selector.style.display;selector.style.display='none';}
+ if(heading){selectorHeadingDisplay=heading.style.display;heading.style.display='none';}
+ if(description){descriptionDisplay=description.style.display;description.style.display='none';}
+ document.getElementById('viewerName').textContent='DROGA MLECZNA · PANORAMA 360°';
+ document.getElementById('solarMode').classList.remove('active');document.getElementById('solarMode').setAttribute('aria-pressed','false');
+ document.getElementById('galaxyMode').classList.add('active');document.getElementById('galaxyMode').setAttribute('aria-pressed','true');
+ document.getElementById('textureQuality').disabled=true;
+ status.textContent='Pobieram oryginalny zestaw danych NASA Spitzer GLIMPSE 360…';
+ planetGroup.visible=false;
+ if(currentMesh){planetGroup.remove(currentMesh);currentMesh.geometry.dispose();currentMesh.material.dispose();currentMesh=null;}
+ if(ringMesh){planetGroup.remove(ringMesh);ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh=null;}
+ if(glowMesh){planetGroup.remove(glowMesh);glowMesh.geometry.dispose();glowMesh.material.dispose();glowMesh=null;}
+ try{
+  const mod=await import('https://cdn.jsdelivr.net/npm/utif@3.1.0/+esm');const UTIF=mod.default||mod;
+  const response=await fetch('https://www.spitzer.caltech.edu/glimpse360/raw/GLIMPSE360_allsky_8k.tif');
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const buffer=await response.arrayBuffer(),ifds=UTIF.decode(buffer);
+  if(!ifds?.length)throw new Error('Nieprawidłowy plik TIFF');
+  UTIF.decodeImage(buffer,ifds[0]);const w=ifds[0].width,h=ifds[0].height;
+  const rgba=UTIF.toRGBA8(ifds[0]);
+  const source=document.createElement('canvas');source.width=w;source.height=h;
+  source.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba),w,h),0,0);
+  const max=renderer.capabilities.maxTextureSize||4096,targetW=Math.min(w,max,innerWidth<760?4096:8192),targetH=Math.round(targetW/2);
+  const finalCanvas=document.createElement('canvas');finalCanvas.width=targetW;finalCanvas.height=targetH;
+  finalCanvas.getContext('2d').drawImage(source,0,0,targetW,targetH);
+  const tex=new THREE.CanvasTexture(finalCanvas);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+  if(galaxySphere){scene.remove(galaxySphere);galaxySphere.geometry.dispose();galaxySphere.material.dispose();}
+  if(galaxyTexture)galaxyTexture.dispose();galaxyTexture=tex;
+  galaxySphere=new THREE.Mesh(new THREE.SphereGeometry(100,160,100),new THREE.MeshBasicMaterial({map:tex,side:THREE.BackSide,transparent:true,depthWrite:false}));
+  scene.add(galaxySphere);
+  camera.fov=78;camera.position.set(0,0,.12);camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+  controls.target.set(0,0,0);controls.minDistance=.08;controls.maxDistance=18;controls.minPolarAngle=.001;controls.maxPolarAngle=Math.PI-.001;controls.autoRotate=false;controls.update();
+  status.textContent='Oryginalny przegląd Spitzer GLIMPSE 360 · '+w.toLocaleString('pl-PL')+' × '+h.toLocaleString('pl-PL')+' px';
+  document.getElementById('planetTitle').textContent='Droga Mleczna — panorama 360°';
+  document.getElementById('planetSubtitle').textContent='NASA Spitzer · GLIMPSE360 · obserwacje w podczerwieni';
+  document.getElementById('planetDescription').textContent='Rozglądaj się dookoła po oryginalnym przeglądzie płaszczyzny naszej Galaktyki, złożonym z ponad dwóch milionów obserwacji teleskopu Spitzer. Zobaczysz gwiazdy, pył międzygwiazdowy i obszary formowania nowych gwiazd.';
+  document.getElementById('planetExtra').textContent='To panorama 360° z perspektywy Ziemi, nie fotografia Drogi Mlecznej z zewnątrz. Nie możemy wykonać takiego zdjęcia, ponieważ znajdujemy się wewnątrz Galaktyki. Dane Spitzer są w podczerwieni, więc kolory przedstawiają różne pasma promieniowania.';
+  const facts=document.getElementById('factGrid');facts.replaceChildren();
+  [['Teleskop','Spitzer (NASA)'],['Projekt','GLIMPSE 360'],['Pasmo','Podczerwień'],['Obserwacje','Ponad 2 mln']].forEach(([a,b])=>{const el=document.createElement('div');el.className='fact';const strong=document.createElement('b');strong.textContent=a;const span=document.createElement('span');span.textContent=b;el.append(strong,span);facts.append(el);});
+  description.style.display='';
+ }catch(err){console.error(err);status.textContent='Nie udało się pobrać panoramy NASA: '+(err.message||'błąd');document.getElementById('planetDescription').textContent='Oryginalna panorama 360° nie załadowała się. Sprawdź połączenie i spróbuj ponownie.';}
+}
+function showSolarSystem(){
+ if(!galaxyModeActive)return;galaxyModeActive=false;
+ if(galaxySphere){scene.remove(galaxySphere);galaxySphere.geometry.dispose();galaxySphere.material.dispose();galaxySphere=null;}
+ if(galaxyTexture){galaxyTexture.dispose();galaxyTexture=null;}
+ const selector=document.querySelector('.planet-selector'),heading=document.querySelector('.selector-heading'),description=document.getElementById('opis');
+ if(selector)selector.style.display=selectorDisplay;if(heading)heading.style.display=selectorHeadingDisplay;if(description)description.style.display=descriptionDisplay;
+ document.getElementById('viewerName').textContent=data[currentKey].name.toUpperCase()+' · MODEL 3D';
+ document.getElementById('solarMode').classList.add('active');document.getElementById('solarMode').setAttribute('aria-pressed','true');
+ document.getElementById('galaxyMode').classList.remove('active');document.getElementById('galaxyMode').setAttribute('aria-pressed','false');
+ document.getElementById('textureQuality').disabled=false;planetGroup.visible=true;
+ camera.fov=38;camera.position.set(0,1.1,5);camera.updateProjectionMatrix();
+ controls.target.set(0,0,0);controls.minDistance=2;controls.maxDistance=12;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI-.18;controls.autoRotate=autoRotate;controls.update();
+ buildPlanet(currentKey);
 }
 function buildPlanet(key){
  const p=data[key];saturnMoons=[];if(saturnOrbitGroup){planetGroup.remove(saturnOrbitGroup);saturnOrbitGroup.traverse(o=>{o.geometry?.dispose?.();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose();}});saturnOrbitGroup=null;}if(activeTexture){activeTexture.dispose();activeTexture=null;}if(currentMesh){planetGroup.remove(currentMesh);currentMesh.geometry.dispose();currentMesh.material.dispose();currentMesh=null;}
@@ -376,6 +446,8 @@ try{
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  new ResizeObserver(resize).observe(canvas);resize();buildPlanet('earth');
  document.querySelectorAll('[data-select]').forEach(btn=>btn.addEventListener('click',()=>buildPlanet(btn.dataset.select)));
+ document.getElementById('galaxyMode').addEventListener('click',showMilkyWay);
+ document.getElementById('solarMode').addEventListener('click',showSolarSystem);
 const qualitySelect=document.getElementById('textureQuality');if(qualitySelect){qualitySelect.addEventListener('change',()=>{qualityMode=qualitySelect.value;buildPlanet(currentKey);});}
  const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();let pointerDown=null;
  canvas.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
