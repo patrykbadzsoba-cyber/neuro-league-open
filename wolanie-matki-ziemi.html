@@ -79,14 +79,14 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 <p class="intro">„Nie proszę was o doskonałość. Proszę, żebyście przypomnieli sobie, że jesteście częścią mnie.”</p>
 <div class="note"><strong>O tej opowieści:</strong> to poetycka personifikacja Ziemi, inspirowana filmem „CENTRALNA ENERGIA CZŁOWIEKA”. Poprzednia automatyczna próbka nie została zaakceptowana jako głos audiobooka. Przygotowany został nowy, otwartoźródłowy agent lektorski z projektowaniem kobiecego głosu i sterowaniem emocją.</div>
 </section>
-<section class="player" aria-label="Publiczny lektor Matki Ziemi">
-<div class="player-top"><div><div class="voice-label">KOBIECY LEKTOR AI · VOXCPM2</div><h2>Posłuchaj głosu Matki Ziemi</h2></div><span class="status" id="liveStatus">Gotowy do uruchomienia</span></div>
-<p>To jest publiczny odtwarzacz. Nie potrzebujesz konta Google, Hugging Face, hasła ani klucza API. Głos jest generowany na żądanie przez otwarty model VoxCPM2.</p>
+<section class="player" aria-label="Publiczny audiobook Matki Ziemi">
+<div class="player-top"><div><div class="voice-label">KOBIECY LEKTOR AI · VOXCPM2</div><h2>Gotowy audiobook w jednym pliku</h2></div><span class="status" id="liveStatus">Gotowy do tworzenia</span></div>
+<p>Utwórz cały audiobook jako jeden plik MP3. Strona najpierw przygotuje kompletną narrację, zachowa tę samą kobiecą barwę głosu, połączy całość i dopiero wtedy udostępni odtwarzanie oraz pobieranie.</p>
 <div class="live-actions">
-<button class="live-button" id="livePrologue" type="button">▶ Odtwórz prolog</button>
-<button class="live-button live-secondary" id="liveFullBook" type="button">▶ Generuj i odtwarzaj całość</button>
+<button class="live-button" id="livePrologue" type="button">Wygeneruj próbkę głosu</button>
+<button class="live-button live-secondary" id="liveFullBook" type="button">Wygeneruj cały audiobook</button>
 </div>
-<label class="speed-control" for="liveSpeed">Tempo czytania
+<label class="speed-control" for="liveSpeed">Tempo odtwarzania
 <select id="liveSpeed">
 <option value="0.72">Bardzo wolno · 0,72×</option>
 <option value="0.78">Wolno · 0,78×</option>
@@ -96,11 +96,12 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 </select>
 </label>
 <audio id="liveAudio" controls preload="none" style="display:block;width:100%;margin:18px 0 8px"></audio>
-<button class="live-button" id="liveResume" type="button" hidden>▶ ODTWÓRZ TERAZ</button>
+<button class="live-button" id="liveResume" type="button" hidden>▶ ODTWÓRZ GOTOWE NAGRANIE</button>
+<a class="voice-open" id="liveDownload" href="#" download hidden>Pobierz gotowy plik MP3</a>
 <div class="live-progress"><div id="liveProgressBar"></div></div>
-<p class="live-small" id="liveProgressText">Po naciśnięciu przycisku głos zacznie powstawać automatycznie. Możesz udostępnić ten adres słuchaczom.</p>
-<div class="voice-guide"><strong>Reżyseria głosu:</strong> dojrzała kobieta mówiąca po polsku, ciepła, głęboka barwa, naturalna wymowa. Narracja zmienia się zależnie od rozdziału: czułość, troska i smutek, mocniejsze błaganie, a później nadzieja. Model jest usługą publiczną i współdzieloną, więc w godzinach dużego ruchu może pojawić się kolejka.</div>
-<p class="live-small">Silnik: <a href="https://huggingface.co/spaces/openbmb/VoxCPM-Demo" target="_blank" rel="noopener">VoxCPM2 — publiczne demo modelu</a>. Interfejs nie wymaga logowania.</p>
+<p class="live-small" id="liveProgressText">Po wygenerowaniu powstanie jeden ciągły plik MP3. Podczas tworzenia pozostaw tę stronę otwartą.</p>
+<div class="voice-guide"><strong>Stała barwa głosu:</strong> pierwszy fragment ustala kobiecą barwę referencyjną, która jest przekazywana do dalszej narracji. Tempo ustawione jest spokojnie. Rozdziały łączone są w jeden plik z naturalnymi przerwami, bez osobnego odtwarzania kawałków.</div>
+<p class="live-small">Silnik mowy: <a href="https://huggingface.co/spaces/openbmb/VoxCPM-Demo" target="_blank" rel="noopener">VoxCPM2</a>. Enkoder MP3: lamejs 1.2.1 (LGPL-3.0). Nie jest wymagane logowanie.</p>
 </section>
 <main id="chapters"></main>
 <footer>
@@ -121,6 +122,6 @@ chapters.forEach((ch,i)=>{
 });
 </script>
 
-<script src="live-narrator.js?v=12" defer></script>
+<script src="live-narrator.js?v=20" defer></script>
 
 </body></html>
