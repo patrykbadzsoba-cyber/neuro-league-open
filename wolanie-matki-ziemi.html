@@ -57,6 +57,8 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 .voice-guide strong{color:#f3e6c9}
 .voice-open{display:inline-flex;align-items:center;justify-content:center;background:#c9b17f;color:#15130f;border-radius:9px;padding:12px 16px;font:700 12px system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 
+.speed-control{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0;color:#e1d6c1;font:13px system-ui,sans-serif}
+.speed-control select{background:#182333;color:#f4eddf;border:1px solid #8d9aab;border-radius:8px;padding:10px 13px;font:13px system-ui,sans-serif}
 .live-actions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0 12px}
 .live-button{appearance:none;border:0;border-radius:9px;padding:15px 18px;background:#d6bd8f;color:#15130f;font:700 13px system-ui,sans-serif;cursor:pointer}
 .live-button:disabled{opacity:.55;cursor:wait}
@@ -84,6 +86,15 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 <button class="live-button" id="livePrologue" type="button">▶ Odtwórz prolog</button>
 <button class="live-button live-secondary" id="liveFullBook" type="button">▶ Generuj i odtwarzaj całość</button>
 </div>
+<label class="speed-control" for="liveSpeed">Tempo czytania
+<select id="liveSpeed">
+<option value="0.72">Bardzo wolno · 0,72×</option>
+<option value="0.78">Wolno · 0,78×</option>
+<option value="0.8" selected>Spokojnie · 0,80×</option>
+<option value="0.88">Nieco wolniej · 0,88×</option>
+<option value="1">Normalnie · 1,00×</option>
+</select>
+</label>
 <audio id="liveAudio" controls preload="none" style="display:block;width:100%;margin:18px 0 8px"></audio>
 <div class="live-progress"><div id="liveProgressBar"></div></div>
 <p class="live-small" id="liveProgressText">Po naciśnięciu przycisku głos zacznie powstawać automatycznie. Możesz udostępnić ten adres słuchaczom.</p>
