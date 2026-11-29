@@ -52,6 +52,25 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 .viewer-error{display:none;padding:45px 25px;text-align:center;color:#f0d7d7;line-height:1.7}
 @media(max-width:620px){.planet-wrap{width:calc(100% - 24px)}.planet-head{padding-top:44px}.viewer-top{align-items:flex-start;flex-direction:column;gap:5px}#planetCanvas{height:370px}.fact-grid{grid-template-columns:1fr}.planet-choice{min-width:92px;padding:9px 11px}.viewer-controls button{padding:10px 12px}}
 @media(prefers-reduced-motion:reduce){.viewer-controls button{transition:none}}
+
+.selector-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:24px 0 8px;color:#a9dce5;font-size:11px;letter-spacing:.16em;font-weight:700}
+.selector-heading small{color:#aebdc8;font-size:11px;letter-spacing:0;font-weight:400}
+.planet-selector{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:10px;overflow:visible;padding:12px 0 8px}
+.planet-choice{min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 8px;text-align:center;min-height:138px}
+.planet-thumb{display:block;width:64px;height:64px;border-radius:50%;background-color:#273747;background-size:200% 100%;background-position:center;background-repeat:no-repeat;box-shadow:inset -9px -7px 13px #0008,inset 5px 4px 9px #ffffff28,0 7px 18px #0006}
+.planet-choice[data-select="mercury"] .planet-thumb{background-image:url('https://edu.solarsystemscope.com/textures/download/2k_mercury.jpg')}
+.planet-choice[data-select="venus"] .planet-thumb{background-image:url('https://edu.solarsystemscope.com/textures/download/2k_venus_surface.jpg')}
+.planet-choice[data-select="earth"] .planet-thumb{background-image:url('https://edu.solarsystemscope.com/textures/download/2k_earth_daymap.jpg')}
+.planet-choice[data-select="mars"] .planet-thumb{background-image:url('https://edu.solarsystemscope.com/textures/download/2k_mars.jpg')}
+.planet-choice[data-select="jupiter"] .planet-thumb{background-image:url('https://edu.solarsystemscope.com/textures/download/2k_jupiter.jpg')}
+.planet-choice[data-select="saturn"] .planet-thumb{background-image:url('https://edu.solarsystemscope.com/textures/download/2k_saturn.jpg')}
+.planet-choice[data-select="uranus"] .planet-thumb{background-image:url('https://edu.solarsystemscope.com/textures/download/2k_uranus.jpg')}
+.planet-choice[data-select="neptune"] .planet-thumb{background-image:url('https://edu.solarsystemscope.com/textures/download/2k_neptune.jpg')}
+.planet-choice[data-select="pluto"] .planet-thumb{background-image:url('https://science.nasa.gov/wp-content/uploads/2023/09/pluto_color_mapmosaic.jpg')}
+.planet-choice b{font-size:13px}
+.planet-choice small{font-size:10px}
+@media(max-width:900px){.planet-selector{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:540px){.selector-heading{align-items:flex-start;flex-direction:column;gap:5px}.planet-selector{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.planet-choice{min-height:122px}.planet-thumb{width:58px;height:58px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -79,23 +98,24 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <span class="zoom-readout" id="zoomReadout">POZIOM 1×</span>
 </div>
 </section>
+<div class="selector-heading"><span>WYBIERZ ŚWIAT</span><small>Każda karta otwiera własny obracający się glob</small></div>
 <div class="planet-selector" role="group" aria-label="Wybierz planetę">
-<button class="planet-choice" type="button" data-select="mercury" aria-pressed="false"><b>Merkury</b><small>01 · Skalista</small></button>
-<button class="planet-choice" type="button" data-select="venus" aria-pressed="false"><b>Wenus</b><small>02 · Skalista</small></button>
-<button class="planet-choice" type="button" data-select="earth" aria-pressed="true"><b>Ziemia</b><small>03 · Nasz dom</small></button>
-<button class="planet-choice" type="button" data-select="mars" aria-pressed="false"><b>Mars</b><small>04 · Skalista</small></button>
-<button class="planet-choice" type="button" data-select="jupiter" aria-pressed="false"><b>Jowisz</b><small>05 · Gazowy olbrzym</small></button>
-<button class="planet-choice" type="button" data-select="saturn" aria-pressed="false"><b>Saturn</b><small>06 · Pierścienie</small></button>
-<button class="planet-choice" type="button" data-select="uranus" aria-pressed="false"><b>Uran</b><small>07 · Lodowy olbrzym</small></button>
-<button class="planet-choice" type="button" data-select="neptune" aria-pressed="false"><b>Neptun</b><small>08 · Lodowy olbrzym</small></button>
-<button class="planet-choice" type="button" data-select="pluto" aria-pressed="false"><b>Pluton</b><small>Planeta karłowata</small></button>
+<button class="planet-choice" type="button" data-select="mercury" aria-pressed="false"><span class="planet-thumb"></span><b>Merkury</b><small>01 · Skalista</small></button>
+<button class="planet-choice" type="button" data-select="venus" aria-pressed="false"><span class="planet-thumb"></span><b>Wenus</b><small>02 · Skalista</small></button>
+<button class="planet-choice" type="button" data-select="earth" aria-pressed="true"><span class="planet-thumb"></span><b>Ziemia</b><small>03 · Nasz dom</small></button>
+<button class="planet-choice" type="button" data-select="mars" aria-pressed="false"><span class="planet-thumb"></span><b>Mars</b><small>04 · Skalista</small></button>
+<button class="planet-choice" type="button" data-select="jupiter" aria-pressed="false"><span class="planet-thumb"></span><b>Jowisz</b><small>05 · Gazowy olbrzym</small></button>
+<button class="planet-choice" type="button" data-select="saturn" aria-pressed="false"><span class="planet-thumb"></span><b>Saturn</b><small>06 · Pierścienie</small></button>
+<button class="planet-choice" type="button" data-select="uranus" aria-pressed="false"><span class="planet-thumb"></span><b>Uran</b><small>07 · Lodowy olbrzym</small></button>
+<button class="planet-choice" type="button" data-select="neptune" aria-pressed="false"><span class="planet-thumb"></span><b>Neptun</b><small>08 · Lodowy olbrzym</small></button>
+<button class="planet-choice" type="button" data-select="pluto" aria-pressed="false"><span class="planet-thumb"></span><b>Pluton</b><small>Planeta karłowata</small></button>
 </div>
 <section id="opis" class="description-panel" aria-live="polite">
 <div class="description-header"><div><div class="kicker">WYBRANY ŚWIAT · KARTA WIEDZY</div><h2 id="planetTitle">Ziemia</h2><div class="planet-subtitle" id="planetSubtitle">Trzecia planeta od Słońca · nasz dom</div></div></div>
 <p class="planet-description" id="planetDescription">Ziemia ma ciekłą wodę na powierzchni, atmosferę bogatą w azot i tlen oraz temperatury, które umożliwiają istnienie znanych nam ekosystemów. To jedyny świat, na którym potwierdziliśmy istnienie życia.</p>
 <div class="fact-grid" id="factGrid"></div>
 <div class="planet-extra" id="planetExtra"></div>
-<div class="source-line">Opisy mają charakter popularnonaukowy. Modele 3D są poglądowymi wizualizacjami, nie mapami topograficznymi o naukowej dokładności. Dalsza lektura: <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">NASA — About the Planets</a> · <a href="https://science.nasa.gov/solar-system/solar-system-facts/" target="_blank" rel="noopener noreferrer">NASA — Solar System Facts</a>.</div>
+<div class="source-line">Mapy tekstur planet: Solar System Scope (CC BY 4.0), oparte na danych wysokościowych i obrazowaniu NASA; nie są to surowe fotografie ani dokładne mapy naukowe. <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Źródło i licencja tekstur</a>. Zdjęcia z misji kosmicznych: <a href="https://science.nasa.gov/photojournal/galleries/" target="_blank" rel="noopener noreferrer">NASA Photojournal — galerie planet</a>. Dalsze informacje: <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">NASA — About the Planets</a>.</div>
 </section>
 </main>
 <script type="module">
@@ -119,27 +139,19 @@ const status=document.getElementById('viewerStatus');
 const errorBox=document.getElementById('viewerError');
 let renderer,scene,camera,controls,planetGroup,currentMesh,currentKey='earth',ringMesh,glowMesh,autoRotate=true,frameId;
 const textureCache=new Map();
-function makeTexture(kind){
- if(textureCache.has(kind))return textureCache.get(kind);
- const c=document.createElement('canvas');c.width=1024;c.height=512;const x=c.getContext('2d');
- const palettes={
- mercury:['#bcb8ac','#77736d','#d0c9b9','#5c5b59'],venus:['#edc58c','#b77d4b','#f0d8a9','#8d5739'],earth:['#155a9b','#267fbd','#347b46','#b4a16d'],mars:['#a84732','#d17a51','#71372c','#e1a078'],jupiter:['#c79b75','#ead1ae','#8c624d','#d9b18a'],saturn:['#d7bd91','#b18c5c','#edddb7','#9d7853'],uranus:['#8ccbd0','#6baab5','#c3e6e3','#4e8d9d'],neptune:['#214b9c','#3d72d2','#83a8e9','#173a7d'],pluto:['#b38b73','#d5b69a','#765c52','#e0c8ad']};
- const p=palettes[kind];const g=x.createLinearGradient(0,0,0,512);g.addColorStop(0,p[0]);g.addColorStop(.5,p[1]);g.addColorStop(1,p[2]);x.fillStyle=g;x.fillRect(0,0,1024,512);
- let seed=kind.split('').reduce((a,ch)=>a+ch.charCodeAt(0),0)*17;const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
- if(kind==='earth'){
-  // Stylized continent shapes: procedural cartographic illustration, not a map.
-  for(let i=0;i<22;i++){const cx=rand()*1024,cy=60+rand()*390,rx=18+rand()*90,ry=12+rand()*48;x.beginPath();for(let j=0;j<=28;j++){const a=j/28*Math.PI*2,r=.72+rand()*.55,px=cx+Math.cos(a)*rx*r,py=cy+Math.sin(a)*ry*r;j?x.lineTo(px,py):x.moveTo(px,py)}x.closePath();x.fillStyle=i%4===0?'#b8a16b':'#397c4b';x.fill();}
-  x.fillStyle='#d8e8e9';for(let i=0;i<65;i++){x.beginPath();x.arc(rand()*1024,rand()*512,1+rand()*3,0,Math.PI*2);x.fill();}
- }else if(['jupiter','saturn'].includes(kind)){
-  for(let i=0;i<28;i++){const y=i*19+rand()*12;x.fillStyle=p[Math.floor(rand()*p.length)];x.globalAlpha=.25+rand()*.48;x.fillRect(0,y,1024,5+rand()*13);}x.globalAlpha=1;
-  if(kind==='jupiter'){x.fillStyle='#a74e36';x.beginPath();x.ellipse(690,270,74,36,-.12,0,Math.PI*2);x.fill();x.strokeStyle='#f0c9a3';x.lineWidth=7;x.stroke();}
- }else if(kind==='venus'){
-  for(let i=0;i<90;i++){x.strokeStyle=i%2?'#fff0c455':'#75482e55';x.lineWidth=2+rand()*8;x.beginPath();let y=rand()*512;x.moveTo(0,y);x.bezierCurveTo(280,y-60,600,y+80,1024,y-20);x.stroke();}
- }else{
-  for(let i=0;i<1800;i++){const xx=rand()*1024,yy=rand()*512,r=1+rand()*5;x.fillStyle=p[Math.floor(rand()*p.length)];x.globalAlpha=.12+rand()*.3;x.beginPath();x.arc(xx,yy,r,0,Math.PI*2);x.fill();}x.globalAlpha=1;
- }
- const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;textureCache.set(kind,tex);return tex;
-}
+const textureUrls={
+ mercury:'https://edu.solarsystemscope.com/textures/download/2k_mercury.jpg',
+ venus:'https://edu.solarsystemscope.com/textures/download/2k_venus_surface.jpg',
+ earth:'https://edu.solarsystemscope.com/textures/download/2k_earth_daymap.jpg',
+ mars:'https://edu.solarsystemscope.com/textures/download/2k_mars.jpg',
+ jupiter:'https://edu.solarsystemscope.com/textures/download/2k_jupiter.jpg',
+ saturn:'https://edu.solarsystemscope.com/textures/download/2k_saturn.jpg',
+ uranus:'https://edu.solarsystemscope.com/textures/download/2k_uranus.jpg',
+ neptune:'https://edu.solarsystemscope.com/textures/download/2k_neptune.jpg',
+ pluto:'https://science.nasa.gov/wp-content/uploads/2023/09/pluto_color_mapmosaic.jpg'
+};
+const textureLoader=new THREE.TextureLoader();
+textureLoader.setCrossOrigin('anonymous');
 function addStars(){
  const positions=[];for(let i=0;i<1600;i++){const r=25+Math.random()*80,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);positions.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const mat=new THREE.PointsMaterial({color:0xc7deef,size:.11,transparent:true,opacity:.8,sizeAttenuation:true});scene.add(new THREE.Points(geo,mat));
@@ -149,8 +161,23 @@ function buildPlanet(key){
  if(ringMesh){planetGroup.remove(ringMesh);ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh=null;}
  if(glowMesh){planetGroup.remove(glowMesh);glowMesh.geometry.dispose();glowMesh.material.dispose();glowMesh=null;}
  const geo=new THREE.SphereGeometry(p.size,96,64);
- const mat=new THREE.MeshStandardMaterial({map:makeTexture(p.kind),roughness:.92,metalness:0});
+ const mat=new THREE.MeshStandardMaterial({color:new THREE.Color(p.color),roughness:.94,metalness:0});
  currentMesh=new THREE.Mesh(geo,mat);currentMesh.rotation.z=key==='uranus'?Math.PI*.47:.08;planetGroup.add(currentMesh);
+ const textureUrl=textureUrls[key];
+ if(textureUrl){
+  status.textContent='Pobieranie rzeczywistej mapy powierzchni…';
+  textureLoader.load(textureUrl,tex=>{
+   if(currentKey!==key||!currentMesh||currentMesh.material!==mat){tex.dispose();return;}
+   tex.colorSpace=THREE.SRGBColorSpace;
+   tex.anisotropy=renderer.capabilities.getMaxAnisotropy();
+   mat.map=tex;mat.color.set(0xffffff);mat.needsUpdate=true;
+   textureCache.set(key,tex);
+   status.textContent='Mapa powierzchni załadowana · model 3D aktywny';
+  },undefined,err=>{
+   console.error('Planet texture load failed',key,err);
+   if(currentKey===key)status.textContent='Mapa zdjęciowa niedostępna — sprawdź połączenie';
+  });
+ }
  if(key==='saturn'){
   const ringGeo=new THREE.RingGeometry(p.size*1.28,p.size*2.15,160);
   const pos=ringGeo.attributes.position;const uv=ringGeo.attributes.uv;
