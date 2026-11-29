@@ -95,7 +95,7 @@
   }
 
   function controlText(title) {
-    return "A mature Polish-speaking woman, approximately 45 to 60 years old. Clearly feminine, warm resonant low-mid register, naturally textured voice, intimate and human, clear native Polish pronunciation. A literary audiobook narrator who speaks slowly, unhurriedly and thoughtfully, with natural breath, meaningful phrasing and expressive intonation. Keep exactly the same speaker identity and vocal timbre throughout. " + emotionalDirection(title) + " Never sound robotic, childish, hurried or like a news announcer.";
+    return "Native Polish-speaking mature woman; clearly feminine, warm resonant low-mid register, slightly textured and intimate. Clear native pronunciation, slow unhurried audiobook delivery, natural breath and expressive phrasing. Keep the same female voice and timbre. " + emotionalDirection(title);
   }
 
   async function ensureMp3Encoder() {
