@@ -232,7 +232,7 @@ h1{letter-spacing:-4px}
 .rules-list .rule-row:hover,.rules-list .rule-row:focus-visible{background:#83c9d80d;outline-color:#83c9d866}
 .rules-list .rule-row>b,.rules-list .rule-row>em{color:#a0d5df}
 :focus-visible{outline:3px solid #a0d5df;outline-offset:3px;border-radius:5px}
-a,button,input,select,textarea{transition-color:.15s ease}
+a,button,input,select,textarea{transition:color .15s ease,background-color .15s ease,border-color .15s ease}
 @media(max-width:1100px){
  .site-header{align-items:flex-start;gap:14px}
  nav{max-width:74%;gap:8px 13px}
