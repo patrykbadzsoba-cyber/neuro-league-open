@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "tools/matka-reader/**"
+      - "live-narrator.js"
       - ".github/workflows/matka-reader-check.yml"
   workflow_dispatch:
 
