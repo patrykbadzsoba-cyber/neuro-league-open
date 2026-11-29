@@ -35,10 +35,20 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 @media(max-width:900px){.layout{gap:14px}.side{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.shell{padding:12px}.top{align-items:flex-start}.topright{flex-wrap:wrap;justify-content:flex-end}.conversation{padding:13px}.msg{max-width:100%}.composer{padding:13px}.actions{align-items:stretch}.actions button{width:100%}}
 @media(prefers-contrast:more){.muted,.status,.foot{color:#e0e7ed}.bar,.card{border-color:#8293a3}}
+
+.hub-shortcuts a{display:inline-block;border:1px solid #526879;border-radius:9px;padding:8px 11px;background:#172632;color:#cfe9ed;font-size:11px;text-decoration:none}
+.audiobook-bridge{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:12px 0 14px;padding:16px 17px;background:linear-gradient(120deg,#182b38,#191f2c);border-color:#587385}
+.audiobook-bridge strong{font-size:14px;color:#eaf3f6}
+.audiobook-bridge p{margin:5px 0 0}
+.bridge-actions{display:flex;flex-wrap:wrap;gap:7px}
+.bridge-actions a{border:1px solid #688092;border-radius:9px;padding:9px 11px;color:#d9edf0;background:#1b2b38;font-size:11px;text-decoration:none;white-space:nowrap}
+.bridge-actions a:hover,.hub-shortcuts a:hover{border-color:#9bcbd5;background:#243a49}
+@media(max-width:760px){.audiobook-bridge{align-items:flex-start;flex-direction:column}.bridge-actions{width:100%}.bridge-actions a{flex:1;text-align:center;white-space:normal}.hub-shortcuts{margin-top:4px}}
 </style></head><body><div class="shell">
-<header class="top"><div class="brand">NEURO <b>OPEN</b> DESKTOP</div><div class="topright"><span class="status" id="connection">Łączenie…</span><button class="install" id="install">Zainstaluj</button><a href="./">Strona projektu ↗</a></div></header>
+<header class="top"><div class="brand">NEURO <b>OPEN</b> DESKTOP</div><div class="hub-shortcuts"><a href="audiobook.html">Audiobook · wspólny pomocnik serwerowy ↗</a></div><div class="topright"><span class="status" id="connection">Łączenie…</span><button class="install" id="install">Zainstaluj</button><a href="./">Strona projektu ↗</a></div></header>
 <div class="layout"><main class="main">
 <div class="eyebrow">COMMON WORKSPACE / HUMAN FIRST</div><h1>Jedna rozmowa.<br><span style="background:linear-gradient(90deg,var(--pink),var(--cyan));background-clip:text;color:transparent">Wspólna praca.</span></h1><p class="sub">Ty, ChatGPT i niezależny model Meta w jednym pokoju. Wspólny zapis rozmowy, kontekst projektu i widoczny status prac.</p>
+<div class="card audiobook-bridge"><div><strong>NEURAL LINK — wspólny pomocnik serwerowy</strong><p class="muted">Posłuchaj idei, poznaj zasady pracy z serwerem i przejdź do dokumentu źródłowego.</p></div><div class="bridge-actions"><a href="audiobook.html">▶ Otwórz audiobook</a><a href="https://github.com/patrykbadzsoba-cyber/neuro-league-open/blob/main/docs/NEURAL_LINK_SERVER_COMPANION_AUDIOBOOK_v0.1.md">Dokument w repozytorium ↗</a><a href="mailto:patrykazazel212024@gmail.com?subject=NEURAL%20LINK%20%E2%80%94%20wsp%C3%B3lny%20pomocnik%20serwerowy">Wyślij e-mail ↗</a></div></div>
 <div class="bar"><div class="agents"><span class="agent human">● TY</span><span class="agent chatgpt">● CHATGPT</span><span class="agent meta">● META · MUSE SPARK</span></div><div class="roomlink"><span class="status" id="roomstatus">Pokój lokalny</span><button class="secondary" id="share">Kopiuj link pokoju</button></div></div>
 <section class="card conversation" id="conversation"><div class="empty">Wspólna rozmowa pojawi się tutaj.<br>Wpisz wiadomość poniżej, aby rozpocząć.</div></section>
 <form class="card composer" id="form"><textarea id="prompt" maxlength="12000" placeholder="Nad czym dziś wspólnie pracujemy?" required></textarea><div class="actions"><span class="muted">Jedna wiadomość trafia do obu modeli. Odpowiedzi zapisują się w pokoju.</span><button id="send" type="submit">Wyślij ↗</button></div></form>
