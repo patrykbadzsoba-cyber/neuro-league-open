@@ -236,7 +236,7 @@ const textureUrls={
  venus:'https://play.solarsystemscope.com/textures/download/8k_venus_surface.jpg',
  earth:'https://play.solarsystemscope.com/textures/download/8k_earth_daymap.jpg',
  mars:'https://play.solarsystemscope.com/textures/download/8k_mars.jpg',
- jupiter:'https://play.solarsystemscope.com/textures/download/8k_jupiter.jpg',
+ jupiter:'https://svs.gsfc.nasa.gov/vis/a010000/a012000/a012021/Hubble_Jupiter_color_global_map_2015a.tif',
  saturn:'https://play.solarsystemscope.com/textures/download/8k_saturn.jpg',
  uranus:'https://edu.solarsystemscope.com/textures/download/2k_uranus.jpg',
  neptune:'https://edu.solarsystemscope.com/textures/download/2k_neptune.jpg',
@@ -245,6 +245,15 @@ const textureUrls={
 let qualityMode='max';
 const textureLoader=new THREE.TextureLoader();
 textureLoader.setCrossOrigin('anonymous');
+async function loadNASAPlanetaryTiff(url){
+ const mod=await import('https://cdn.jsdelivr.net/npm/utif@3.1.0/+esm'),UTIF=mod.default||mod;
+ const response=await fetch(url);if(!response.ok)throw new Error('NASA map HTTP '+response.status);
+ const buffer=await response.arrayBuffer(),ifds=UTIF.decode(buffer);if(!ifds?.length)throw new Error('Invalid NASA TIFF map');
+ UTIF.decodeImage(buffer,ifds[0]);const w=ifds[0].width,h=ifds[0].height,rgba=UTIF.toRGBA8(ifds[0]);
+ const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+ canvas.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba),w,h),0,0);
+ const tex=new THREE.CanvasTexture(canvas);tex.colorSpace=THREE.SRGBColorSpace;return tex;
+}
 
 function makeProceduralTexture(key){
  const p=data[key],c=document.createElement('canvas');c.width=1024;c.height=512;
@@ -345,7 +354,7 @@ function buildPlanet(key){
  const textureUrl=textureUrls[key];
  if(textureUrl){
   status.textContent='Pobieranie rzeczywistej mapy powierzchni…';
-  textureLoader.load(textureUrl,sourceTex=>{
+  const applySourceTexture=sourceTex=>{
    if(currentKey!==key||!currentMesh||currentMesh.material!==mat){sourceTex.dispose();return;}
    const image=sourceTex.image;
    const deviceLimit=renderer.capabilities.maxTextureSize||4096;
@@ -361,10 +370,13 @@ function buildPlanet(key){
    if(activeTexture&&activeTexture!==tex)activeTexture.dispose();
    activeTexture=tex;mat.map=tex;mat.color.set(0xffffff);mat.needsUpdate=true;
    status.textContent='Gotowe · mapa '+image.width+' × '+image.height+' px'+(Math.max(image.width,image.height)>cap?' · dopasowano do możliwości urządzenia':'');
-  },undefined,err=>{
+  };
+  const textureError=err=>{
    console.error('Planet texture load failed',key,err);
    if(currentKey===key){mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;status.textContent='3D aktywne · tekstura rekonstrukcyjna';}
-  });
+  };
+  if(key==='jupiter'){loadNASAPlanetaryTiff(textureUrl).then(applySourceTexture).catch(textureError);}
+  else textureLoader.load(textureUrl,applySourceTexture,undefined,textureError);
  }else{
   mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;
   status.textContent='3D aktywne · tekstura rekonstrukcyjna';
