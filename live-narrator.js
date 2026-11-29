@@ -84,9 +84,18 @@
           if (!dataLine) continue;
           const payload = JSON.parse(dataLine.slice(5).trim());
           const item = Array.isArray(payload) ? payload[0] : payload;
-          const url = item && (item.url || item.audio?.url);
-          if (!url) throw new Error("Silnik nie zwrócił pliku audio.");
-          return url;
+          let candidate = typeof item === "string" ? item : (item && (item.url || item.audio?.url || item.path));
+          if (candidate && typeof candidate === "object" && candidate.url) candidate = candidate.url;
+          if (!candidate) throw new Error("Silnik zakończył zadanie, ale nie zwrócił adresu nagrania.");
+          // Gradio may return an absolute URL, a relative URL, or only a FileData path.
+          if (/^https?:\/\//i.test(candidate)) return candidate;
+          if (candidate.startsWith("/")) {
+            if (candidate.startsWith("/gradio_api/") || candidate.startsWith("/file=")) {
+              return new URL(candidate, API).href;
+            }
+            return new URL("/gradio_api/file=" + candidate, API).href;
+          }
+          return new URL("/gradio_api/file=" + candidate, API).href;
         }
         if (lines[i].trim() === "event: error") {
           const dataLine = lines.slice(i + 1).find(line => line.startsWith("data:"));
@@ -112,23 +121,9 @@
     const queued = await response.json();
     if (!queued.event_id) throw new Error("Silnik nie zwrócił identyfikatora zadania.");
     const remoteUrl = await getCompletedEvent(queued.event_id);
-    const fileResponse = await fetch(remoteUrl);
-    if (!fileResponse.ok) throw new Error("Nie udało się pobrać wygenerowanego nagrania.");
-    const blob = await fileResponse.blob();
-    const localUrl = URL.createObjectURL(blob);
-    urlsToRevoke.push(localUrl);
-    return {url: localUrl, blob};
-  }
-
-  async function uploadReference(blob) {
-    const form = new FormData();
-    form.append("files", blob, "mother-earth-reference.mp3");
-    const response = await fetch(API + "/gradio_api/upload", {method: "POST", body: form});
-    if (!response.ok) throw new Error("Nie udało się przygotować ciągłości głosu.");
-    const paths = await response.json();
-    const path = Array.isArray(paths) ? paths[0] : paths.path;
-    if (!path) throw new Error("Silnik nie przyjął próbki głosu.");
-    return path;
+    // Play directly from the Space host. Fetching the MP3 as a Blob can be blocked
+    // by cross-origin policy even though an HTML audio element can play it normally.
+    return {url: remoteUrl};
   }
 
   function cleanup() {
@@ -166,8 +161,6 @@
     let playing = false;
     let waitingForPause = false;
     let failed = false;
-    let referencePath = null;
-    let referenceText = "";
 
     const update = () => {
       const completedCount = ready.size + cursor + inFlight;
@@ -237,18 +230,12 @@
       ready.set(0, first.url);
       cursor = 0;
       tryPlay();
-      try {
-        referencePath = await uploadReference(first.blob);
-        referenceText = parts[0].text;
-      } catch (referenceError) {
-        console.warn("Voice reference unavailable; using voice description for each part.", referenceError);
-      }
-
       const pump = () => {
-        while (!failed && inFlight < 2 && nextIndex < total) {
+        // The public demo applies a strict generation limit. Keep requests serial.
+        while (!failed && inFlight < 1 && nextIndex < total) {
           const index = nextIndex++;
           inFlight++;
-          requestAudio(parts[index].text, parts[index].title, referencePath, referenceText)
+          requestAudio(parts[index].text, parts[index].title, null, "")
             .then(result => { ready.set(index, result.url); })
             .catch(error => {
               console.error(error);
