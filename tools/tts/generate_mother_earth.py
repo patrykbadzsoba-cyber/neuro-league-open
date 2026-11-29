@@ -42,21 +42,21 @@ REFERENCE_TEXT = (
 def log(message: str) -> None:
     print(message, flush=True)
 
-def download(url: str, destination: Path) -> None:
+def download(url: str, destination: Path, min_bytes: int = 100) -> None:
     destination.parent.mkdir(parents=True, exist_ok=True)
-    if destination.exists() and destination.stat().st_size > 10_000:
+    if destination.exists() and destination.stat().st_size >= min_bytes:
         return
     log(f"Downloading {destination.name} …")
     request = urllib.request.Request(url, headers={"User-Agent": "NEURAL-LINK-Audiobook-Bot/1.0"})
     with urllib.request.urlopen(request, timeout=180) as response, destination.open("wb") as out:
         shutil.copyfileobj(response, out)
-    if destination.stat().st_size < 10_000:
-        raise RuntimeError(f"Downloaded model file is unexpectedly small: {destination}")
+    if destination.stat().st_size < min_bytes:
+        raise RuntimeError(f"Downloaded file is unexpectedly small: {destination} ({destination.stat().st_size} bytes)")
 
 def prepare_female_reference() -> Path:
     base = "https://huggingface.co/rhasspy/piper-voices/resolve/main/pl/pl_PL/gosia/medium"
-    download(f"{base}/pl_PL-gosia-medium.onnx", PIPER_MODEL)
-    download(f"{base}/pl_PL-gosia-medium.onnx.json", PIPER_CONFIG)
+    download(f"{base}/pl_PL-gosia-medium.onnx", PIPER_MODEL, min_bytes=10_000_000)
+    download(f"{base}/pl_PL-gosia-medium.onnx.json", PIPER_CONFIG, min_bytes=500)
     command = [
         "piper", "--model", str(PIPER_MODEL), "--config", str(PIPER_CONFIG),
         "--output_file", str(VOICE_REFERENCE),
