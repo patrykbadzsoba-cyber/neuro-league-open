@@ -7,8 +7,23 @@
   const progressBar = document.getElementById("liveProgressBar");
   const prologueButton = document.getElementById("livePrologue");
   const fullButton = document.getElementById("liveFullBook");
+  const resumeButton = document.getElementById("liveResume");
   const speedSelect = document.getElementById("liveSpeed");
   if (!audio || !prologueButton || !fullButton) return;
+
+  // Explicit second click is available when the browser blocks autoplay
+  // after a long-running remote synthesis request.
+  if (resumeButton) {
+    resumeButton.hidden = true;
+    resumeButton.addEventListener("click", () => {
+      audio.play().then(() => {
+        resumeButton.hidden = true;
+        status.textContent = "Odtwarzanie — fragment " + (cursor + 1) + " z " + total;
+      }).catch(error => {
+        status.textContent = "Przeglądarka nadal blokuje odtwarzanie: " + (error.message || "kliknij ▶ w samym odtwarzaczu");
+      });
+    });
+  }
 
   // Spowolnienie zachowuje wysokość głosu — nie obniżamy kobiecej barwy.
   audio.preservesPitch = true;
@@ -184,6 +199,7 @@
     active = true;
     prologueButton.disabled = true;
     fullButton.disabled = true;
+    if (resumeButton) resumeButton.hidden = true;
     cleanup();
     progressBar.style.width = "0%";
     status.textContent = "Łączenie z publicznym lektorem…";
@@ -232,8 +248,10 @@
         try {
           await audio.play();
         } catch (err) {
-          status.textContent = "Nagranie gotowe. Naciśnij ▶ w odtwarzaczu, aby rozpocząć.";
           playing = false;
+          status.textContent = "Nagranie gotowe. Kliknij ODTWÓRZ TERAZ.";
+          if (resumeButton) resumeButton.hidden = false;
+          progressText.textContent = "Przeglądarka wymaga osobnego kliknięcia, aby rozpocząć dźwięk.";
         }
         return;
       }
@@ -241,6 +259,7 @@
         status.textContent = "Odtwarzanie zakończone.";
         progressText.textContent = "Gotowe. LIFE IS THE CENTER.";
         progressBar.style.width = "100%";
+        if (resumeButton) resumeButton.hidden = true;
         release();
       }
     };
@@ -278,7 +297,7 @@
           requestAudio(parts[index].text, parts[index].title, null, "")
             .then(result => { ready.set(index, result.url); })
             .catch(error => {
-              console.error(error);
+              console.error("Błąd fragmentu audiobooka:", error);
               ready.set(index, null);
             })
             .finally(() => {
