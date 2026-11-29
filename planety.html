@@ -117,7 +117,7 @@ pluto:{name:'Pluton',subtitle:'Planeta karłowata · Pas Kuipera',description:'P
 const canvas=document.getElementById('planetCanvas');
 const status=document.getElementById('viewerStatus');
 const errorBox=document.getElementById('viewerError');
-let renderer,scene,camera,controls,planetGroup,currentMesh,currentKey='earth',ringMesh,autoRotate=true,frameId;
+let renderer,scene,camera,controls,planetGroup,currentMesh,currentKey='earth',ringMesh,glowMesh,autoRotate=true,frameId;
 const textureCache=new Map();
 function makeTexture(kind){
  if(textureCache.has(kind))return textureCache.get(kind);
@@ -147,6 +147,7 @@ function addStars(){
 function buildPlanet(key){
  const p=data[key];if(currentMesh){planetGroup.remove(currentMesh);currentMesh.geometry.dispose();currentMesh.material.dispose();currentMesh=null;}
  if(ringMesh){planetGroup.remove(ringMesh);ringMesh.geometry.dispose();ringMesh.material.dispose();ringMesh=null;}
+ if(glowMesh){planetGroup.remove(glowMesh);glowMesh.geometry.dispose();glowMesh.material.dispose();glowMesh=null;}
  const geo=new THREE.SphereGeometry(p.size,96,64);
  const mat=new THREE.MeshStandardMaterial({map:makeTexture(p.kind),roughness:.92,metalness:0});
  currentMesh=new THREE.Mesh(geo,mat);currentMesh.rotation.z=key==='uranus'?Math.PI*.47:.08;planetGroup.add(currentMesh);
@@ -160,7 +161,7 @@ function buildPlanet(key){
  if(key==='uranus'){
   const ringGeo=new THREE.RingGeometry(p.size*1.35,p.size*1.85,100);const ringMat=new THREE.MeshStandardMaterial({color:0x9fc6c6,side:THREE.DoubleSide,transparent:true,opacity:.42});ringMesh=new THREE.Mesh(ringGeo,ringMat);ringMesh.rotation.x=Math.PI/2.15;planetGroup.add(ringMesh);
  }
- const glowGeo=new THREE.SphereGeometry(p.size*1.018,64,48);const glowMat=new THREE.MeshBasicMaterial({color:key==='earth'?0x6bb9ff:0x9dbbdb,transparent:true,opacity:.055,side:THREE.BackSide});planetGroup.add(new THREE.Mesh(glowGeo,glowMat));
+ const glowGeo=new THREE.SphereGeometry(p.size*1.018,64,48);const glowMat=new THREE.MeshBasicMaterial({color:key==='earth'?0x6bb9ff:0x9dbbdb,transparent:true,opacity:.055,side:THREE.BackSide});glowMesh=new THREE.Mesh(glowGeo,glowMat);planetGroup.add(glowMesh);
  camera.position.set(0,p.size*1.1,Math.max(p.size*3.8,4.3));controls.target.set(0,0,0);controls.minDistance=p.size*1.25;controls.maxDistance=p.size*8+3;controls.update();
  document.getElementById('viewerName').textContent=p.name.toLocaleUpperCase('pl')+' · MODEL 3D';
  document.getElementById('planetTitle').textContent=p.name;
