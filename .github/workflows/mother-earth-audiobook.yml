@@ -5,6 +5,7 @@ on:
     paths:
       - "tools/tts/mode.txt"
       - ".github/workflows/mother-earth-audiobook.yml"
+      - "tools/tts/generate_mother_earth.py"
 permissions:
   contents: write
 concurrency:
