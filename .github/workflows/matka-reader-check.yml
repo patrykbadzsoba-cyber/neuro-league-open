@@ -24,6 +24,8 @@ jobs:
         run: python -m py_compile tools/matka-reader/agent.py
       - name: Check notebook JSON
         run: python -m json.tool tools/matka-reader/Matka_Ziemia_VoxCPM2_Colab.ipynb > /dev/null
+      - name: Check live player JavaScript syntax
+        run: node --check live-narrator.js
       - name: Verify required files
         run: |
           test -s tools/matka-reader/agent.py
