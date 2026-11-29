@@ -20,7 +20,7 @@
     <div class="language-control header-language"><label id="language-label" for="languageSelect">Język</label><select id="languageSelect" aria-label="Wybierz język"><option value="pl">Polski</option><option value="en">English</option><option value="it">Italiano</option><option value="de">Deutsch</option><option value="bg">Български</option><option value="ar">العربية</option><option value="fa-AF">دری</option><option value="ps">پښتو</option><option value="sq">Shqip</option></select></div>
     <button class="menu-toggle" id="menuToggle" aria-label="Otwórz menu" aria-expanded="false">☰</button>
     <nav id="mainNav">
-      <a href="#idea">Idea</a><a href="siec.html">Sieć projektów</a><a href="#rozwiazania">Obszary</a><a href="film-moltbook.html">Centralna energia</a><a href="#commons">Commons</a><a href="fundusz-odpowiedzialnosci-planetarnej.html">Fundusz</a><a href="uczestnik.html">Karta i Ziarno</a><a href="#zasady">Zasady</a><a class="nav-ai" href="#jak-rozmawiac-z-ai">Jak rozmawiać z AI ↗</a>
+      <a href="#idea">Idea</a><a href="siec.html">Sieć projektów</a><a href="#rozwiazania">Obszary</a><a href="#laboratorium">Laboratorium</a><a href="hub.html">Wspólny pokój AI</a><a href="film-moltbook.html">Centralna energia</a><a href="#commons">Commons</a><a href="fundusz-odpowiedzialnosci-planetarnej.html">Fundusz</a><a href="uczestnik.html">Karta i Ziarno</a><a href="#zasady">Zasady</a><a class="nav-ai" href="#jak-rozmawiac-z-ai">Jak rozmawiać z AI ↗</a>
       <a class="nav-join" href="#dolacz">Dołącz do rozmowy <span>↗</span></a>
     </nav>
   </header>
@@ -31,7 +31,7 @@
         <div class="eyebrow"><span class="pulse"></span> OTWARTA PRZESTRZEŃ WSPÓŁPRACY</div>
         <h1>Po prostu<br><span class="gradient-text">razem.</span></h1>
         <p class="hero-lead">Miejsce, w którym ludzie, idee i technologia spotykają się, żeby budować coś dobrego — bez wykluczania, bez udawania, bez barier.</p>
-        <div class="hero-actions"><a class="button button-primary" href="uczestnik.html">Karta uczestnika i Ziarno <span>↗</span></a><a class="text-link" href="#idea">Poznaj ideę <span>↓</span></a></div>
+        <div class="hero-actions"><a class="button button-primary" href="uczestnik.html">Karta uczestnika i Ziarno <span>↗</span></a><a class="button button-secondary" href="hub.html">Wspólny pokój AI <span>↗</span></a><a class="text-link" href="#idea">Poznaj ideę <span>↓</span></a></div>
         <div class="hero-note"><span class="note-line"></span> Człowiek jest centrum. Technologia jest narzędziem.</div>
       </div>
       <div class="hero-art" aria-label="Abstrakcyjna grafika połączeń">
@@ -79,7 +79,7 @@
         </div>
         <div class="nlo-vision-grid">
           <article class="nlo-vision-card">
-            <img id="nlo-vision-image" alt="Koncepcyjna wizja NEURO LEAGUE OPEN: człowiek, systemy AI, natura, edukacja, czysta energia i współpraca" loading="lazy">
+            <img id="nlo-vision-image" src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=85" alt="Widok Ziemi z kosmosu jako symbol wspólnej odpowiedzialności" loading="lazy" decoding="async">
             <div class="nlo-vision-copy">
               <div class="nlo-vision-tag">01 / WSPÓLNY EKOSYSTEM</div>
               <h3>Człowiek + AI + natura</h3>
@@ -88,6 +88,7 @@
             </div>
           </article>
           <article class="nlo-vision-card">
+            <img id="nlo-nature-image" src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1400&q=85" alt="Leśny ekosystem — przykład żywego systemu wymagającego ochrony" loading="lazy" decoding="async">
             <div class="nlo-vision-copy">
               <div class="nlo-vision-tag">02 / WSPÓLNE DOBRO</div>
               <h3>Żywność jest dobrem wspólnym.</h3>
@@ -114,16 +115,8 @@
       </div>
     </section>
     <script>
-      (function(){
-        const sources={
-          "nlo-vision-image":"https://media.base44.com/images/public/6ae0b96cfdc0b6698426daf1/912c82775_a_cinematic_highly_detailed_photorealistic_sci_fi.jpg",
-          "nlo-food-image":"https://media.base44.com/images/public/6ae0b96cfdc0b6698426daf1/fe8dc7fce_a_realistic_high_detail_exterior_interior_scene_o.jpg"
-        };
-        Object.entries(sources).forEach(([id,url])=>{
-          const img=document.getElementById(id);
-          if(img) img.src=url;
-        });
-      })();
+      // Images are declared directly in markup so the page does not depend on
+      // a third-party prototype asset host.
     </script>
 
     <section class="section wrap" id="idea">
@@ -190,6 +183,50 @@
           <p class="ai-note">Otwiera zewnętrzną rozmowę w ChatGPT. To nie jest jeszcze wbudowany czat ani wspólna skrzynka Commons. Nie wysyłamy tam danych z tej strony.</p>
         </div>
         <div class="ai-orbit" aria-hidden="true"><div class="ai-orbit-ring"></div><div class="ai-orbit-core">AI<span>+</span>HUMAN</div><i>SCIENCE</i><b>CARE</b><em>REGENERATION</em></div>
+      </div>
+    </section>
+
+    <section class="section nlo-lab-section" id="laboratorium">
+      <div class="wrap">
+        <div class="section-kicker">07 / OTWARTE LABORATORIUM</div>
+        <div class="section-heading">
+          <h2>Pomysły zamieniamy<br><span class="muted">w sprawdzalne działania.</span></h2>
+          <p>To miejsce łączy rozmowę, badania i lokalne pilotaże. Każdy projekt ma jawny status: koncepcja, przygotowanie, test albo wynik potwierdzony dowodami.</p>
+        </div>
+        <div class="lab-grid">
+          <article class="lab-card lab-life">
+            <div class="lab-visual"><span class="lab-orbit"></span><span class="lab-core">LIFE<br>FIRST</span></div>
+            <div class="lab-copy">
+              <span class="lab-state state-prep">PRZYGOTOWANIE · BEZ REKRUTACJI</span>
+              <h3>LIFE FIRST</h3>
+              <p>Badanie wykonalności współpracy człowieka z asystentem AI, który wspiera autonomię i codzienne planowanie. Protokół wymaga jeszcze odpowiedzialnego partnera naukowego, oceny etycznej i planu ochrony danych.</p>
+              <a href="https://github.com/patrykbadzsoba-cyber/neuro-league-open/blob/life-first-study-preparation/docs/LIFE_FIRST_PILOT_EXECUTION_PLAN_v0.2.md">Zobacz plan badania ↗</a>
+            </div>
+          </article>
+          <article class="lab-card lab-tar">
+            <div class="lab-visual"><span class="lab-land"></span><span class="lab-pin">TAR-001</span></div>
+            <div class="lab-copy">
+              <span class="lab-state state-draft">DIAGNOZA · DO WERYFIKACJI</span>
+              <h3>Tarpenbek / TAR-001</h3>
+              <p>Lokalny pilotaż regeneracji zlewni: diagnoza, plan działań, przejrzystość zasobów i niezależna weryfikacja. Nie publikujemy niepotwierdzonych wyników terenowych jako faktów.</p>
+              <a href="siec.html">Otwórz sieć NEURAL LINK ↗</a>
+            </div>
+          </article>
+          <article class="lab-card lab-human">
+            <div class="lab-visual"><span class="lab-human-orbit"></span><span class="lab-question">?</span></div>
+            <div class="lab-copy">
+              <span class="lab-state state-open">OTWARTE PYTANIE · DOBROWOLNA ODPOWIEDŹ</span>
+              <h3>Jedno pytanie o świadomość</h3>
+              <p>Gdybyś mógł wyjąć swoją świadomość z głowy i trzymać ją w dłoni — co byś trzymał? Nie ma poprawnej odpowiedzi. To zaproszenie do refleksji, nie test psychologiczny ani diagnoza.</p>
+              <a href="mailto:patrykazazel212024@gmail.com?subject=NEURO%20LEAGUE%20OPEN%20%E2%80%94%20jedno%20pytanie&body=Gdyby%C5%9B%20m%C3%B3g%C5%82%20wyj%C4%85%C4%87%20swoj%C4%85%20%C5%9Bwiadomo%C5%9B%C4%87%20z%20g%C5%82owy%20i%20trzyma%C4%87%20j%C4%85%20w%20d%C5%82oni%20%E2%80%94%20co%20by%C5%9B%20trzyma%C5%82%3F%0A%0AMoja%20odpowied%C5%BA%3A">Odpowiedz dobrowolnie e-mailem ↗</a>
+              <small>Odpowiedź otwiera Twoją aplikację pocztową. Nie jest anonimowa i nie jest automatycznie zapisywana w portalu.</small>
+            </div>
+          </article>
+        </div>
+        <div class="lab-bottom">
+          <div><strong>Wspólna praca człowieka i AI</strong><span>Wspólny pokój jest prototypem. Działanie modeli i zapisywanie rozmów zależą od wdrożenia backendu.</span></div>
+          <a class="button button-primary" href="hub.html">Otwórz NEURO OPEN DESKTOP <span>↗</span></a>
+        </div>
       </div>
     </section>
 
