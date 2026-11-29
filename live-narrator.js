@@ -38,7 +38,7 @@
   function setProgress(done, total, label) {
     const pct = total ? Math.round(done / total * 100) : 0;
     progressBar.style.width = pct + "%";
-    progressText.textContent = label + (total ? " (" + done + "/" + total + ")" : "");
+    progressText.textContent = label;
   }
 
   function splitIntoParts(text, limit = 520) {
@@ -237,14 +237,14 @@
         ready.delete(cursor);
         if (!current) {
           failed = true;
-          status.textContent = "Przerwano: błąd generowania jednego fragmentu.";
+          status.textContent = "Wystąpił błąd generowania nagrania.";
           release();
           return;
         }
         playing = true;
         audio.src = current;
         audio.playbackRate = selectedRate();
-        status.textContent = "Odtwarzanie — fragment " + (cursor + 1) + " z " + total + " · tempo " + audio.playbackRate.toFixed(2).replace(".", ",") + "×";
+        status.textContent = "Odtwarzanie opowieści · tempo " + audio.playbackRate.toFixed(2).replace(".", ",") + "×";
         try {
           await audio.play();
         } catch (err) {
@@ -278,7 +278,7 @@
     audio.onerror = () => {
       if (!failed) {
         failed = true;
-        status.textContent = "Nie udało się odtworzyć fragmentu. Spróbuj ponownie.";
+        status.textContent = "Nie udało się odtworzyć nagrania. Spróbuj ponownie.";
         release();
       }
     };
