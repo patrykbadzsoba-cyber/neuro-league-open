@@ -7,7 +7,15 @@
   const progressBar = document.getElementById("liveProgressBar");
   const prologueButton = document.getElementById("livePrologue");
   const fullButton = document.getElementById("liveFullBook");
+  const speedSelect = document.getElementById("liveSpeed");
   if (!audio || !prologueButton || !fullButton) return;
+
+  // Spowolnienie zachowuje wysokość głosu — nie obniżamy kobiecej barwy.
+  audio.preservesPitch = true;
+  if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+  const selectedRate = () => speedSelect ? Number(speedSelect.value) || 0.8 : 0.8;
+  audio.playbackRate = selectedRate();
+  if (speedSelect) speedSelect.addEventListener("change", () => { audio.playbackRate = selectedRate(); });
 
   let active = false;
   let urlsToRevoke = [];
@@ -156,6 +164,7 @@
     let inFlight = 0;
     let finished = false;
     let playing = false;
+    let waitingForPause = false;
     let failed = false;
     let referencePath = null;
     let referenceText = "";
@@ -173,7 +182,7 @@
     };
 
     const tryPlay = async () => {
-      if (playing || failed) return;
+      if (playing || waitingForPause || failed) return;
       if (ready.has(cursor)) {
         const current = ready.get(cursor);
         ready.delete(cursor);
@@ -185,7 +194,8 @@
         }
         playing = true;
         audio.src = current;
-        status.textContent = "Odtwarzanie — fragment " + (cursor + 1) + " z " + total;
+        audio.playbackRate = selectedRate();
+        status.textContent = "Odtwarzanie — fragment " + (cursor + 1) + " z " + total + " · tempo " + audio.playbackRate.toFixed(2).replace(".", ",") + "×";
         try {
           await audio.play();
         } catch (err) {
@@ -204,8 +214,14 @@
 
     audio.onended = () => {
       playing = false;
+      const previousTitle = parts[cursor] && parts[cursor].title;
       cursor++;
-      tryPlay();
+      if (cursor >= total) { tryPlay(); return; }
+      const nextTitle = parts[cursor] && parts[cursor].title;
+      const pauseMs = nextTitle !== previousTitle ? 1400 : 650;
+      waitingForPause = true;
+      progressText.textContent = nextTitle !== previousTitle ? "Chwila ciszy przed kolejnym rozdziałem…" : "Spokojna pauza między fragmentami…";
+      window.setTimeout(() => { waitingForPause = false; tryPlay(); }, pauseMs);
     };
     audio.onerror = () => {
       if (!failed) {
