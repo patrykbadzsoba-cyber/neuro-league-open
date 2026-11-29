@@ -1,4 +1,4 @@
-name: Generate Mother Earth audiobook
+name: Generate Mother Earth audiobook — Zofia Neural
 on:
   workflow_dispatch:
   push:
@@ -6,6 +6,7 @@ on:
       - "tools/tts/mode.txt"
       - ".github/workflows/mother-earth-audiobook.yml"
       - "tools/tts/generate_mother_earth.py"
+      - "tools/tts/generate_mother_earth_edge.py"
 permissions:
   contents: write
 concurrency:
@@ -32,9 +33,9 @@ jobs:
       - name: Install speech tools
         run: |
           python -m pip install --upgrade pip
-          python -m pip install gradio_client piper-tts soundfile numpy
+          python -m pip install edge-tts soundfile numpy
       - name: Generate narrated audio
-        run: python tools/tts/generate_mother_earth.py
+        run: python tools/tts/generate_mother_earth_edge.py
       - name: Publish MP3 and chapter marks
         run: |
           git config user.name "github-actions[bot]"
