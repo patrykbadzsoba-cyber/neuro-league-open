@@ -94,7 +94,7 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 .deep-card{min-width:0;border:1px solid #536c7d66;border-radius:12px;background:#09131e;padding:15px}
 .deep-card b{display:block;color:#a9e5ee;font-size:12px;margin-bottom:7px}
 .deep-card p{color:#b9c8d2;font-size:11px;line-height:1.7;margin:0}
-.nasa-gallery{margin:0 0 56px;padding:clamp(20px,4vw,34px);border:1px solid #536c7d88;border-radius:18px;background:linear-gradient(145deg,#101c29,#0a111b)}
+.nasa-gallery[hidden]{display:none!important}.nasa-gallery{margin:0 0 56px;padding:clamp(20px,4vw,34px);border:1px solid #536c7d88;border-radius:18px;background:linear-gradient(145deg,#101c29,#0a111b)}
 .nasa-gallery-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
 .nasa-gallery h2{font:600 clamp(25px,4vw,36px)/1.1 'Space Grotesk',sans-serif;margin:10px 0}
 .nasa-gallery p{color:#b8c8d2;font-size:12px;line-height:1.8;max-width:780px}
@@ -129,7 +129,6 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <section id="planetarium" class="viewer-shell" aria-label="Interaktywny model planety w trzech wymiarach">
 <div class="viewer-top"><strong id="viewerName">ZIEMIA · MODEL 3D</strong><span class="viewer-status" id="viewerStatus">Ładowanie sceny 3D…</span></div>
 <canvas id="planetCanvas" tabindex="0" aria-label="Model planety 3D. Przeciągnij, aby obracać."></canvas>
-<div class="data-status"><span class="data-dot"></span><span id="mapProvenance">Mapa źródłowa: informacje zostaną pokazane po załadowaniu tekstury.</span></div>
 <div class="viewer-error" id="viewerError">Nie udało się uruchomić grafiki 3D w tej przeglądarce. Spróbuj włączyć obsługę WebGL lub otworzyć stronę w innej przeglądarce.</div>
 <div class="viewer-controls">
 <button type="button" id="rotateToggle" aria-pressed="true">Ⅱ Zatrzymaj obrót</button>
@@ -171,6 +170,7 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <p class="planet-description" id="planetDescription">Ziemia ma ciekłą wodę na powierzchni, atmosferę bogatą w azot i tlen oraz temperatury, które umożliwiają istnienie znanych nam ekosystemów. To jedyny świat, na którym potwierdziliśmy istnienie życia.</p>
 <div class="fact-grid" id="factGrid"></div>
 <div class="planet-extra" id="planetExtra"></div>
+<button type="button" class="viewer-install" id="openNasaDetails" aria-expanded="false" style="margin-top:18px">⌕ Zobacz zdjęcia i szczegółowe dane źródłowe</button>
 <div class="source-line">Mapy tekstur planet: Solar System Scope (CC BY 4.0), oparte na danych wysokościowych i obrazowaniu NASA; nie są to surowe fotografie ani dokładne mapy naukowe. <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Źródło i licencja tekstur</a>. Zdjęcia z misji kosmicznych: <a href="https://science.nasa.gov/photojournal/galleries/" target="_blank" rel="noopener noreferrer">NASA Photojournal — galerie planet</a>. Dalsze informacje: <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">NASA — About the Planets</a>.</div>
 </section>
 
@@ -193,8 +193,8 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 </div>
 <p class="provenance-note">Wizualizacja proceduralna jest generowana lokalnie w przeglądarce. Nie jest dowodem naukowym. Źródło, rozdzielczość i typ materiału powinny być widoczne przy każdym obiekcie.</p>
 </section>
-<section class="nasa-gallery" aria-label="Autentyczne fotografie z misji NASA">
-<div class="nasa-gallery-head"><div><div class="kicker">ARCHIWUM MISJI · MATERIAŁY ŹRÓDŁOWE</div><h2>Odkryj prawdziwe obrazy tego świata</h2><p id="nasaGalleryIntro">Wybierz obiekt, a aplikacja wyszuka zdjęcia i materiały z archiwum NASA Images.</p></div></div>
+<section class="nasa-gallery" id="nasaGallery" aria-label="Autentyczne fotografie z misji NASA" hidden>
+<div class="nasa-gallery-head"><div><div class="kicker">NA ŻĄDANIE · ARCHIWUM MISJI</div><h2>Materiały źródłowe wybranego obiektu</h2><p id="nasaGalleryIntro">Wyszukiwanie rozpocznie się dopiero po wybraniu tej opcji.</p></div></div>
 <div id="nasaGalleryGrid" class="nasa-grid"><div class="nasa-loading">Ładowanie archiwum NASA…</div></div>
 <p class="provenance-note">Miniatury i opisy pochodzą z publicznego archiwum NASA Images and Video Library. Otwórz kartę, aby przejść do rekordu źródłowego i sprawdzić autorstwo oraz szczegóły materiału.</p>
 </section>
@@ -297,7 +297,7 @@ function makeProceduralTexture(key){
 function loadNasaGallery(key){
  const grid=document.getElementById('nasaGalleryGrid'),intro=document.getElementById('nasaGalleryIntro');
  const query=nasaQueries[key]||((data[key]?.name||key)+' NASA planetary mission');
- intro.textContent='Archiwum NASA Images · wyszukiwanie: '+query;
+ intro.textContent='Wyniki archiwum NASA Images dla: '+(data[key]?.name||key)+'. Otwórz wybrany rekord, aby sprawdzić źródło i opis.';
  grid.innerHTML='<div class="nasa-loading">Łączę się z archiwum NASA i pobieram rekordy…</div>';
  if(nasaGalleryCache.has(key)){renderNasaGallery(nasaGalleryCache.get(key));return;}
  fetch('https://images-api.nasa.gov/search?q='+encodeURIComponent(query)+'&media_type=image&page_size=9')
@@ -350,17 +350,14 @@ function buildPlanet(key){
    tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
    if(activeTexture&&activeTexture!==tex)activeTexture.dispose();
    activeTexture=tex;mat.map=tex;mat.color.set(0xffffff);mat.needsUpdate=true;
-   status.textContent='Mapa źródłowa załadowana · '+image.width+' × '+image.height+' px';
-   const provenance=document.getElementById('mapProvenance');
-   if(provenance)provenance.textContent=(key==='pluto'?'NASA · mapa barwna New Horizons':'Solar System Scope · mapa tekstury')+' · '+image.width+' × '+image.height+' px · tryb '+qualityMode;
+   status.textContent='3D aktywne · mapa tekstury załadowana';
   },undefined,err=>{
    console.error('Planet texture load failed',key,err);
-   if(currentKey===key){mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;status.textContent='REKONSTRUKCJA PROCEDURALNA · brak dostępnej mapy pomiarowej';const provenance=document.getElementById('mapProvenance');if(provenance)provenance.textContent='REKONSTRUKCJA PROCEDURALNA · wygenerowana tekstura, nie fotografia ani pomiar';}
+   if(currentKey===key){mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;status.textContent='3D aktywne · tekstura rekonstrukcyjna';}
   });
  }else{
   mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;
-  status.textContent='REKONSTRUKCJA PROCEDURALNA · brak publicznej tekstury w katalogu';
-  const provenance=document.getElementById('mapProvenance');if(provenance)provenance.textContent='REKONSTRUKCJA PROCEDURALNA · brak dostępnej mapy źródłowej dla tego obiektu';
+  status.textContent='3D aktywne · tekstura rekonstrukcyjna';
  }
  if(key==='saturn'){
   const ringInner=p.size*1.24,ringOuter=p.size*2.25;
@@ -424,7 +421,7 @@ function buildPlanet(key){
  const facts=document.getElementById('factGrid');facts.replaceChildren();
  p.facts.forEach(([label,value])=>{const el=document.createElement('div');el.className='fact';const b=document.createElement('b');b.textContent=label;const span=document.createElement('span');span.textContent=value;el.append(b,span);facts.append(el);});
  document.querySelectorAll('[data-select]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.select===key)));
- currentKey=key;updateZoomReadout();loadNasaGallery(key);
+ currentKey=key;updateZoomReadout();const detailsButton=document.getElementById('openNasaDetails');if(detailsButton)detailsButton.textContent='⌕ Zobacz zdjęcia i szczegółowe dane: '+p.name;
 }
 function updateZoomReadout(){const p=data[currentKey];const factor=Math.max(1,Math.min(9,(p.size*4.2+1)/controls.getDistance()));document.getElementById('zoomReadout').textContent='POZIOM '+factor.toFixed(1)+'×';}
 try{
@@ -439,6 +436,8 @@ try{
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  new ResizeObserver(resize).observe(canvas);resize();buildPlanet('earth');
  document.querySelectorAll('[data-select]').forEach(btn=>btn.addEventListener('click',()=>buildPlanet(btn.dataset.select)));
+ const openDetails=document.getElementById('openNasaDetails'),nasaGallery=document.getElementById('nasaGallery');
+ if(openDetails&&nasaGallery){openDetails.addEventListener('click',()=>{const opening=nasaGallery.hidden;nasaGallery.hidden=!opening;openDetails.setAttribute('aria-expanded',String(opening));if(opening){loadNasaGallery(currentKey);nasaGallery.scrollIntoView({behavior:'smooth',block:'start'});}else{openDetails.scrollIntoView({behavior:'smooth',block:'center'});}});}
  const qualitySelect=document.getElementById('textureQuality');if(qualitySelect){qualitySelect.addEventListener('change',()=>{qualityMode=qualitySelect.value;buildPlanet(currentKey);});}
  const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();let pointerDown=null;
  canvas.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
