@@ -49,6 +49,13 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 .voice-part button{font-size:11px}
 .copy-status{margin:13px 0 0;color:#adc6ad;font:12px/1.6 system-ui,sans-serif}
 @media(max-width:650px){.voice-top{display:block}.voice-open{margin-top:12px;width:100%}.voice-part{align-items:stretch}.voice-part button{width:100%}}
+
+.voice-top{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.voice-top h2{font-size:clamp(23px,4vw,32px);font-weight:400;margin:8px 0;color:#e6d3ad}
+.voice-label{font:11px system-ui,sans-serif;letter-spacing:.18em;color:#bba477}
+.voice-guide{margin:18px 0 0;padding:14px 16px;border-left:2px solid #c9b17f;background:#ffffff08;color:#c8c7be;font:13px/1.7 system-ui,sans-serif}
+.voice-guide strong{color:#f3e6c9}
+.voice-open{display:inline-flex;align-items:center;justify-content:center;background:#c9b17f;color:#15130f;border-radius:9px;padding:12px 16px;font:700 12px system-ui,sans-serif;text-decoration:none;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -60,11 +67,15 @@ footer{padding:34px 0 55px;border-top:1px solid #ffffff18;color:#a9a89f;font:12p
 <p class="intro">„Nie proszę was o doskonałość. Proszę, żebyście przypomnieli sobie, że jesteście częścią mnie.”</p>
 <div class="note"><strong>O tej opowieści:</strong> to poetycka personifikacja Ziemi, inspirowana filmem „CENTRALNA ENERGIA CZŁOWIEKA”. Możesz słuchać lub czytać. Odtwarzanie korzysta z polskiego głosu syntezy mowy dostępnego w twojej przeglądarce lub systemie — nie jest to studyjne nagranie ani plik MP3.</div>
 </section>
-<section class="player" aria-label="Generator naturalnego polskiego głosu">
-<div class="voice-top"><div><div class="voice-label">NARRACJA AI · POLSKI GŁOS KOBIECY</div><h2>Głos Zofii — wersja neuralna</h2><p>Poprzedni odczyt systemowy został wyłączony. Przygotowałem tekst w krótkich częściach, żeby można go było wygenerować naturalnym głosem Zofii i pobrać jako MP3.</p></div>
-<a class="voice-open" href="https://wevolabs.com/text-to-speech/polish" target="_blank" rel="noopener">Otwórz generator Zofii ↗</a></div>
-<div class="voice-guide"><strong>Jak uzyskać głos:</strong> w otwartym generatorze wybierz <strong>Zofia (Polish · Female)</strong>, nie Marek. Wygeneruj każdą część poniżej i pobierz MP3. Serwis deklaruje limit 5000 znaków na jedną część, bezpłatne i nielimitowane generowanie bez logowania.</div>
-<div id="voiceParts" class="voice-parts"></div><p id="copyStatus" class="copy-status" aria-live="polite">Kliknij „Kopiuj i otwórz”, aby przygotować tekst dla lektorki.</p>
+<section class="player" aria-label="Odtwarzacz audiobooka">
+<div class="player-top"><div><div class="voice-label">PRAWDZIWE NAGRANIE MP3 · GŁOS ZOFIA NEURAL</div><h2>Posłuchaj wołania</h2></div><span class="status" id="audioStatus">Próbka prologu jest gotowa.</span></div>
+<audio id="motherAudio" controls preload="metadata" src="audio/wo%C5%82anie-matki-ziemi-preview.mp3" style="display:block;width:100%;margin:16px 0 12px">
+Twoja przeglądarka nie obsługuje odtwarzacza audio.
+</audio>
+<div class="controls">
+<a class="voice-open" href="audio/wo%C5%82anie-matki-ziemi-preview.mp3" download>Pobierz próbkę MP3 ↓</a>
+</div>
+<div class="voice-guide"><strong>Jak brzmi ta wersja:</strong> polski kobiecy głos neuronowy Zofii. Czyta spokojniej i z troską; w scenach bólu i błagania tempo jest wolniejsze, ton obniżony, a pauzy dłuższe. To próbka prologu. Pełny audiobook jest właśnie składany z tych samych ustawień narracyjnych.</div>
 </section>
 <main id="chapters"></main>
 <footer>
@@ -81,41 +92,7 @@ chapters.forEach((ch,i)=>{
  const section=document.createElement('section');section.className='chapter';section.id='chapter-'+i;
  const h=document.createElement('h2');h.textContent=ch.title;section.appendChild(h);
  ch.text.split(/\n\n+/).forEach(t=>{const p=document.createElement('p');p.textContent=t;section.appendChild(p)});
- const controls=document.createElement('div');controls.className='chapter-buttons';
- const b=document.createElement('button');b.textContent='Kopiuj rozdział do lektora';b.addEventListener('click',async()=>{
-   try{await navigator.clipboard.writeText(ch.title+'\n\n'+ch.text);copyStatus.textContent='Skopiowano: '+ch.title+'. Wklej tekst w generatorze i wybierz Zofia.';window.open('https://wevolabs.com/text-to-speech/polish','_blank','noopener');}
-   catch(e){copyStatus.textContent='Nie udało się skopiować automatycznie. Użyj części poniżej.'}
- });controls.appendChild(b);section.appendChild(controls);list.appendChild(section);
-});
-function buildParts(){
- const paras=[];
- chapters.forEach(ch=>{paras.push(ch.title);paras.push(...ch.text.split(/\n\n+/));paras.push('')});
- const parts=[];let current='';
- for(const para of paras){
-  const piece=para+'\n\n';
-  if(piece.length>4500){
-   let remain=para;
-   while(remain.length>4400){const cut=remain.lastIndexOf(' ',4400);const n=cut>1000?cut:4400;const fragment=remain.slice(0,n);if(current){parts.push(current.trim());current=''}parts.push(fragment.trim());remain=remain.slice(n).trim()}
-   if(remain){if(current.length+remain.length>4500){parts.push(current.trim());current=''}current+=remain+'\n\n'}
-  }else if(current.length+piece.length>4500){parts.push(current.trim());current=piece}
-  else current+=piece;
- }
- if(current.trim())parts.push(current.trim());
- return parts;
-}
-const voiceParts=document.getElementById('voiceParts');
-const copyStatus=document.getElementById('copyStatus');
-const parts=buildParts();
-parts.forEach((part,i)=>{
- const item=document.createElement('div');item.className='voice-part';
- const label=document.createElement('div');label.innerHTML='<strong>Część '+(i+1)+' z '+parts.length+'</strong><span>'+part.length.toLocaleString('pl-PL')+' znaków</span>';
- const button=document.createElement('button');button.className='primary';button.textContent='Kopiuj i otwórz generator';
- button.addEventListener('click',async()=>{
-  window.open('https://wevolabs.com/text-to-speech/polish','_blank','noopener');
-  try{await navigator.clipboard.writeText(part);copyStatus.textContent='Część '+(i+1)+' skopiowana. Wklej ją w generatorze, wybierz Zofia i kliknij Generate speech.'}
-  catch(e){copyStatus.textContent='Schowek zablokowany. Zaznacz tekst ręcznie lub użyj przycisku w rozdziale.'}
- });
- item.appendChild(label);item.appendChild(button);voiceParts.appendChild(item);
+ list.appendChild(section);
 });
 </script>
 </body></html>
