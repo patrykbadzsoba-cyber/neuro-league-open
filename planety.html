@@ -4,8 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090e17">
+<link rel="manifest" href="neuro-open.webmanifest">
 <meta name="description" content="Interaktywne planetarium 3D NEURO LEAGUE OPEN. Obracaj planety, przybliżaj je i poznawaj ich opisy.">
-<title>Planetarium 3D — NEURO LEAGUE OPEN</title>
+<title>NEURO COSMOS — Planetarium 3D</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEURO COSMOS">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -75,6 +78,39 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 .saturn-photo-credit{font-size:11px!important;color:#9fb2bf!important}
 .saturn-photo-credit a{color:#b9e3eb}
 @media(max-width:650px){.saturn-photo-grid{grid-template-columns:1fr}.saturn-photo img{height:220px}}
+
+/* NEURO COSMOS — expanded explorer */
+.planet-selector{grid-template-columns:repeat(auto-fit,minmax(104px,1fr));}
+.planet-thumb-fallback{display:grid;place-items:center;font-size:25px;border-radius:50%;width:64px;height:64px;flex:0 0 64px;box-shadow:inset -9px -7px 13px #0008,0 7px 18px #0006;border:1px solid #ffffff22}
+.viewer-controls label{font-size:11px;color:#b9cbd6;display:flex;align-items:center;gap:8px}
+.viewer-controls select{border:1px solid #61798a88;border-radius:999px;background:#172636;color:#eff8fb;padding:9px 12px;font:600 12px 'DM Sans',sans-serif}
+.viewer-install{border:1px solid #00d4ff66;border-radius:999px;background:#0c2a38;color:#c8f5ff;padding:9px 13px;font-size:11px;font-weight:700;cursor:pointer}
+.data-status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 15px;border-top:1px solid #ffffff12;color:#b6c7d1;font-size:11px}
+.data-dot{width:7px;height:7px;border-radius:50%;background:#64e4b1;box-shadow:0 0 12px #64e4b1}
+.deep-explorer{margin:26px 0 54px;padding:clamp(20px,4vw,34px);border:1px solid #536c7d88;border-radius:18px;background:radial-gradient(ellipse at 90% 0%,#00d4ff12,transparent 40%),linear-gradient(145deg,#111e2b,#0b121c)}
+.deep-explorer h2{font:600 clamp(26px,4vw,38px)/1.1 'Space Grotesk',sans-serif;margin:10px 0}
+.deep-explorer>p{max-width:850px;color:#b9c8d2;font-size:13px;line-height:1.8}
+.deep-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.deep-card{min-width:0;border:1px solid #536c7d66;border-radius:12px;background:#09131e;padding:15px}
+.deep-card b{display:block;color:#a9e5ee;font-size:12px;margin-bottom:7px}
+.deep-card p{color:#b9c8d2;font-size:11px;line-height:1.7;margin:0}
+.nasa-gallery{margin:0 0 56px;padding:clamp(20px,4vw,34px);border:1px solid #536c7d88;border-radius:18px;background:linear-gradient(145deg,#101c29,#0a111b)}
+.nasa-gallery-head{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.nasa-gallery h2{font:600 clamp(25px,4vw,36px)/1.1 'Space Grotesk',sans-serif;margin:10px 0}
+.nasa-gallery p{color:#b8c8d2;font-size:12px;line-height:1.8;max-width:780px}
+.nasa-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-top:18px}
+.nasa-item{display:block;min-width:0;border:1px solid #536c7d66;border-radius:11px;overflow:hidden;background:#070d15;color:#edf4f8}
+.nasa-item img{width:100%;height:190px;display:block;object-fit:cover;background:#080d16}
+.nasa-item span{display:block;padding:11px 12px}
+.nasa-item b{display:block;font-size:11px;line-height:1.5}
+.nasa-item small{display:block;color:#9fb3c0;font-size:10px;margin-top:5px}
+.nasa-loading,.nasa-empty{padding:22px;border:1px dashed #587184;border-radius:10px;color:#b7c8d2;font-size:12px}
+.source-hub{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+.source-hub a{font-size:11px;color:#c4eff5;border:1px solid #6e9aab66;border-radius:999px;padding:9px 12px}
+.source-hub a:hover{background:#193444}
+.provenance-note{font-size:10px!important;color:#8fa3b1!important;margin-top:15px!important}
+@media(max-width:760px){.deep-grid{grid-template-columns:1fr}.nasa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nasa-item img{height:150px}}
+@media(max-width:480px){.nasa-grid{grid-template-columns:1fr}.nasa-item img{height:190px}.viewer-controls label{width:100%;justify-content:center}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 </head>
@@ -93,12 +129,15 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <section id="planetarium" class="viewer-shell" aria-label="Interaktywny model planety w trzech wymiarach">
 <div class="viewer-top"><strong id="viewerName">ZIEMIA · MODEL 3D</strong><span class="viewer-status" id="viewerStatus">Ładowanie sceny 3D…</span></div>
 <canvas id="planetCanvas" tabindex="0" aria-label="Model planety 3D. Przeciągnij, aby obracać."></canvas>
+<div class="data-status"><span class="data-dot"></span><span id="mapProvenance">Mapa źródłowa: informacje zostaną pokazane po załadowaniu tekstury.</span></div>
 <div class="viewer-error" id="viewerError">Nie udało się uruchomić grafiki 3D w tej przeglądarce. Spróbuj włączyć obsługę WebGL lub otworzyć stronę w innej przeglądarce.</div>
 <div class="viewer-controls">
 <button type="button" id="rotateToggle" aria-pressed="true">Ⅱ Zatrzymaj obrót</button>
 <button type="button" id="zoomIn" aria-label="Przybliż planetę">＋ Przybliż</button>
 <button type="button" id="zoomOut" aria-label="Oddal planetę">− Oddal</button>
 <button type="button" id="resetView">↺ Widok początkowy</button>
+<label for="textureQuality">Jakość mapy <select id="textureQuality"><option value="lite">Lekka · 1K</option><option value="standard" selected>Standard · 2K</option><option value="max">Maksymalna · oryginał</option></select></label>
+<button type="button" class="viewer-install" id="installApp" hidden>＋ Zainstaluj aplikację</button>
 <span class="zoom-readout" id="zoomReadout">POZIOM 1×</span>
 </div>
 </section>
@@ -113,6 +152,19 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <button class="planet-choice" type="button" data-select="uranus" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_uranus.jpg" alt="" /><b>Uran</b><small>07 · Lodowy olbrzym</small></button>
 <button class="planet-choice" type="button" data-select="neptune" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://edu.solarsystemscope.com/textures/download/2k_neptune.jpg" alt="" /><b>Neptun</b><small>08 · Lodowy olbrzym</small></button>
 <button class="planet-choice" type="button" data-select="pluto" aria-pressed="false"><img class="planet-thumb" loading="lazy" decoding="async" src="https://assets.science.nasa.gov/dynamicimage/assets/science/psd/solar/2023/09/p/l/pluto_color_mapmosaic.jpg" alt="" /><b>Pluton</b><small>Planeta karłowata</small></button>
+
+<button class="planet-choice" type="button" data-select="moon" aria-pressed="false"><img class="planet-thumb" loading="lazy" src="https://edu.solarsystemscope.com/textures/download/2k_moon.jpg" alt=""><b>Księżyc</b><small>Ziemia · naturalny satelita</small></button>
+<button class="planet-choice" type="button" data-select="io" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#f5d87b,#b75d20 70%,#321c19)">◉</span><b>Io</b><small>Jowisz · aktywne wulkany</small></button>
+<button class="planet-choice" type="button" data-select="europa" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#e5d5b4,#8b674e 70%,#24232a)">◉</span><b>Europa</b><small>Jowisz · lodowy ocean</small></button>
+<button class="planet-choice" type="button" data-select="ganymede" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#b5aa91,#5b5348 70%,#171b22)">◉</span><b>Ganimedes</b><small>Jowisz · największy księżyc</small></button>
+<button class="planet-choice" type="button" data-select="callisto" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#a58a72,#51443b 70%,#161a20)">◉</span><b>Kallisto</b><small>Jowisz · świat kraterów</small></button>
+<button class="planet-choice" type="button" data-select="titan" aria-pressed="false"><img class="planet-thumb" loading="lazy" src="https://edu.solarsystemscope.com/textures/download/2k_titan.jpg" alt=""><b>Tytan</b><small>Saturn · metanowe jeziora</small></button>
+<button class="planet-choice" type="button" data-select="enceladus" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#fff,#aab9c2 70%,#34404a)">◉</span><b>Enceladus</b><small>Saturn · gejzery lodowe</small></button>
+<button class="planet-choice" type="button" data-select="triton" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#d5b6a7,#806c75 70%,#272c37)">◉</span><b>Triton</b><small>Neptun · orbita wsteczna</small></button>
+<button class="planet-choice" type="button" data-select="phobos" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#a28b76,#51483f 70%,#191d22)">◉</span><b>Fobos</b><small>Mars · księżyc</small></button>
+<button class="planet-choice" type="button" data-select="deimos" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#b4a28d,#63584b 70%,#191d22)">◉</span><b>Deimos</b><small>Mars · księżyc</small></button>
+<button class="planet-choice" type="button" data-select="ceres" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#a99d8e,#625a51 70%,#171b20)">◉</span><b>Ceres</b><small>Pas planetoid · karłowata</small></button>
+<button class="planet-choice" type="button" data-select="eris" aria-pressed="false"><span class="planet-thumb-fallback" style="background:radial-gradient(circle at 35% 35%,#e1d9cc,#8d8983 70%,#242832)">◉</span><b>Eris</b><small>Dysk rozproszony · karłowata</small></button>
 </div>
 <section id="opis" class="description-panel" aria-live="polite">
 <div class="description-header"><div><div class="kicker">WYBRANY ŚWIAT · KARTA WIEDZY</div><h2 id="planetTitle">Ziemia</h2><div class="planet-subtitle" id="planetSubtitle">Trzecia planeta od Słońca · nasz dom</div></div></div>
@@ -120,6 +172,29 @@ body{background:radial-gradient(ellipse at 55% 5%,#29465b 0,transparent 42%),var
 <div class="fact-grid" id="factGrid"></div>
 <div class="planet-extra" id="planetExtra"></div>
 <div class="source-line">Mapy tekstur planet: Solar System Scope (CC BY 4.0), oparte na danych wysokościowych i obrazowaniu NASA; nie są to surowe fotografie ani dokładne mapy naukowe. <a href="https://www.solarsystemscope.com/textures/" target="_blank" rel="noopener noreferrer">Źródło i licencja tekstur</a>. Zdjęcia z misji kosmicznych: <a href="https://science.nasa.gov/photojournal/galleries/" target="_blank" rel="noopener noreferrer">NASA Photojournal — galerie planet</a>. Dalsze informacje: <a href="https://science.nasa.gov/solar-system/planets/" target="_blank" rel="noopener noreferrer">NASA — About the Planets</a>.</div>
+</section>
+
+<section class="deep-explorer" aria-label="Warstwy danych i jakość planetarium">
+<div class="kicker">LABORATORIUM DANYCH PLANETARNYCH</div>
+<h2>Nie tylko wygląd. Także dane, pomiary i pochodzenie obrazu.</h2>
+<p>Każdy obiekt otrzymuje własną kartę, mapę i galerię misji. Tam, gdzie istnieje rzeczywisty materiał pomiarowy, pierwszeństwo ma źródło naukowe. Tam, gdzie go nie ma, aplikacja może stworzyć proceduralną rekonstrukcję powierzchni — zawsze oznaczoną jako wizualizacja, nie fotografia.</p>
+<div class="deep-grid">
+<div class="deep-card"><b>01 · MAPY O WYSOKIEJ ROZDZIELCZOŚCI</b><p>Oryginalna rozdzielczość pobranej mapy, tryb oszczędny i standardowy. Nie obniżamy automatycznie wszystkich tekstur do 1024 pikseli.</p></div>
+<div class="deep-card"><b>02 · DANE Z MISJI</b><p>Galeria NASA Images API, podpisy, daty, identyfikatory NASA i odnośniki do oryginalnych materiałów.</p></div>
+<div class="deep-card"><b>03 · UCZCIWA REKONSTRUKCJA</b><p>Proceduralna mapa może wypełnić brakujące dane wizualnie, ale nie udaje skanu, zdjęcia ani potwierdzonego pomiaru.</p></div>
+</div>
+<div class="source-hub">
+<a href="https://trek.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Trek · mapy planetarne ↗</a>
+<a href="https://planetarydata.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Planetary Data System ↗</a>
+<a href="https://astrogeology.usgs.gov/search" target="_blank" rel="noopener noreferrer">USGS Astrogeology · mapy ↗</a>
+<a href="https://eyes.nasa.gov/apps/solar-system/" target="_blank" rel="noopener noreferrer">NASA Eyes · Układ Słoneczny 3D ↗</a>
+</div>
+<p class="provenance-note">Wizualizacja proceduralna jest generowana lokalnie w przeglądarce. Nie jest dowodem naukowym. Źródło, rozdzielczość i typ materiału powinny być widoczne przy każdym obiekcie.</p>
+</section>
+<section class="nasa-gallery" aria-label="Autentyczne fotografie z misji NASA">
+<div class="nasa-gallery-head"><div><div class="kicker">ARCHIWUM MISJI · MATERIAŁY ŹRÓDŁOWE</div><h2>Odkryj prawdziwe obrazy tego świata</h2><p id="nasaGalleryIntro">Wybierz obiekt, a aplikacja wyszuka zdjęcia i materiały z archiwum NASA Images.</p></div></div>
+<div id="nasaGalleryGrid" class="nasa-grid"><div class="nasa-loading">Ładowanie archiwum NASA…</div></div>
+<p class="provenance-note">Miniatury i opisy pochodzą z publicznego archiwum NASA Images and Video Library. Otwórz kartę, aby przejść do rekordu źródłowego i sprawdzić autorstwo oraz szczegóły materiału.</p>
 </section>
 <section class="saturn-photo-section" aria-label="Autentyczne zdjęcia Saturna i jego księżyców">
  <div class="kicker">PRAWDZIWE OBRAZY Z MISJI KOSMICZNYCH</div>
@@ -152,6 +227,20 @@ jupiter:{name:'Jowisz',subtitle:'Piąta planeta od Słońca · gazowy olbrzym',d
 saturn:{name:'Saturn',subtitle:'Szósta planeta od Słońca · gazowy olbrzym',description:'Saturn jest drugim co do wielkości gazowym olbrzymem. Jego pierścienie zbudowane są głównie z cząstek lodu, pyłu i skalnych odłamków. Choć z daleka wyglądają jak jednolite obręcze, składają się z ogromnej liczby osobnych fragmentów.',facts:[['Pozycja','6. od Słońca'],['Rok','około 29,4 roku'],['Typ','Gazowy olbrzym']],extra:'Księżyc Saturna, Enceladus, wyrzuca w przestrzeń strumienie materii z podpowierzchniowego oceanu. Tytan ma gęstą atmosferę i jeziora ciekłych węglowodorów. Oba światy są wyjątkowo interesujące dla nauki.',color:'#cbb58d',size:2.25,kind:'saturn'},
 uranus:{name:'Uran',subtitle:'Siódma planeta od Słońca · lodowy olbrzym',description:'Uran jest lodowym olbrzymem o niebieskozielonym kolorze, który wiąże się z obecnością metanu w atmosferze. Jego oś obrotu jest silnie przechylona, przez co planeta obraca się jakby toczyła się po orbicie.',facts:[['Pozycja','7. od Słońca'],['Rok','około 84 lata'],['Typ','Lodowy olbrzym']],extra:'Silne nachylenie osi Urana powoduje bardzo długie sezony. Każdy biegun przez znaczną część obiegu doświadcza wieloletniego dnia lub nocy.',color:'#8bcbd1',size:1.55,kind:'uranus'},
 neptune:{name:'Neptun',subtitle:'Ósma planeta od Słońca · lodowy olbrzym',description:'Neptun jest najdalszą z ośmiu planet Układu Słonecznego. To lodowy olbrzym o głębokim niebieskim kolorze i dynamicznej atmosferze. W jego chmurach obserwuje się bardzo silne wiatry i zmienne układy burzowe.',facts:[['Pozycja','8. od Słońca'],['Rok','około 165 lat'],['Typ','Lodowy olbrzym']],extra:'Neptun potrzebuje około 165 lat ziemskich, by okrążyć Słońce. Od jego odkrycia w 1846 roku do pierwszego pełnego obiegu minęło ponad 160 lat.',color:'#315fbd',size:1.5,kind:'neptune'},
+
+moon:{name:'Księżyc',subtitle:'Naturalny satelita Ziemi · świat skalisty',description:'Księżyc jest jedynym naturalnym satelitą Ziemi. Jego powierzchnię tworzą stare wyżyny, rozległe bazaltowe morza, kratery uderzeniowe i obszary stale zacienione w pobliżu biegunów. Dane z misji LRO pozwalają tworzyć mapy topografii i oświetlenia o bardzo wysokiej rozdzielczości.',facts:[['Średnica','3474 km'],['Odległość średnia','384 400 km'],['Doba słoneczna','29,5 dnia ziemskiego']],extra:'Najdokładniejsze publiczne mapy topografii i obrazowania Księżyca pochodzą m.in. z Lunar Reconnaissance Orbiter. W wysokich szerokościach geograficznych występują kratery, których dna pozostają w trwałym cieniu.',color:'#aaaeb5',size:.62,kind:'rock'},
+io:{name:'Io',subtitle:'Księżyc Jowisza · najbardziej aktywny wulkanicznie świat',description:'Io jest skalistym księżycem Jowisza ogrzewanym przez siły pływowe. Na jego powierzchni znajdują się setki wulkanów, rozległe równiny siarkowe i zmieniające się osady erupcyjne.',facts:[['Średnica','3643 km'],['Orbita','1,77 dnia'],['Cechy','Aktywny wulkanizm']],extra:'Kolory Io są związane z siarką i związkami siarki. Powierzchnia jest geologicznie młoda i stale odnawiana przez erupcje.',color:'#d7b44e',size:.64,kind:'rock'},
+europa:{name:'Europa',subtitle:'Księżyc Jowisza · lodowa skorupa i ocean pod powierzchnią',description:'Europa ma jasną lodową powierzchnię przeciętą ciemnymi liniami i grzbietami. Pomiary pola magnetycznego i geologii wskazują na obecność słonego oceanu pod lodową skorupą.',facts:[['Średnica','3122 km'],['Orbita','3,55 dnia'],['Szczególna cecha','Ocean pod lodem']],extra:'Europa jest jednym z najważniejszych celów badań astrobiologicznych. Obecność oceanu jest silnie wspierana przez dane, ale nie oznacza odkrycia życia.',color:'#c8b69b',size:.55,kind:'rock'},
+ganymede:{name:'Ganimedes',subtitle:'Księżyc Jowisza · największy księżyc Układu Słonecznego',description:'Ganimedes jest większy od Merkurego. Ma lodową i skalistą budowę, zróżnicowaną powierzchnię oraz własne pole magnetyczne. Pod jego skorupą może znajdować się głęboki ocean.',facts:[['Średnica','5268 km'],['Orbita','7,15 dnia'],['Cechy','Własne pole magnetyczne']],extra:'Ganimedes jest jedynym znanym księżycem z własną magnetosferą. Misja JUICE ESA bada jego środowisko i pozostałe duże księżyce Jowisza.',color:'#8d877e',size:.78,kind:'rock'},
+callisto:{name:'Kallisto',subtitle:'Księżyc Jowisza · pradawna powierzchnia kraterowa',description:'Kallisto jest silnie pokryta kraterami i zachowuje zapis bardzo długiej historii zderzeń w zewnętrznym Układzie Słonecznym. Jej wnętrze może zawierać warstwę ciekłej wody.',facts:[['Średnica','4821 km'],['Orbita','16,69 dnia'],['Cechy','Bardzo stara powierzchnia']],extra:'Wielopierścieniowe baseny uderzeniowe Valhalla i Asgard należą do najbardziej rozpoznawalnych struktur na Kallisto.',color:'#82756a',size:.72,kind:'rock'},
+titan:{name:'Tytan',subtitle:'Księżyc Saturna · gęsta atmosfera i jeziora węglowodorów',description:'Tytan jest jedynym księżycem z gęstą atmosferą. Na powierzchni występują jeziora, rzeki i morza ciekłego metanu oraz etanu. Pod lodową skorupą może istnieć ocean wody.',facts:[['Średnica','5150 km'],['Orbita','15,95 dnia'],['Atmosfera','Głównie azot']],extra:'Sonda Huygens wylądowała na Tytanie w 2005 roku. Radar Cassini odsłonił sieć jezior i mórz w pobliżu biegunów.',color:'#c28d4c',size:.76,kind:'cloud'},
+enceladus:{name:'Enceladus',subtitle:'Księżyc Saturna · gejzery i ocean pod lodem',description:'Enceladus jest niewielkim, bardzo jasnym księżycem. Z pęknięć w pobliżu południowego bieguna wyrzucane są strumienie pary wodnej i ziaren lodu, pochodzące z podpowierzchniowego oceanu.',facts:[['Średnica','504 km'],['Orbita','1,37 dnia'],['Cechy','Aktywne gejzery']],extra:'Cassini wykryła w pióropuszach wodę, sole i związki organiczne. To mocny argument za aktywnym oceanem, ale nie dowód istnienia organizmów.',color:'#e5e9e9',size:.29,kind:'rock'},
+triton:{name:'Triton',subtitle:'Największy księżyc Neptuna · orbita wsteczna',description:'Triton porusza się wokół Neptuna w kierunku przeciwnym do obrotu planety. Ma lodową powierzchnię, bardzo cienką atmosferę azotową i ślady aktywności kriowulkanicznej.',facts:[['Średnica','2707 km'],['Orbita','5,88 dnia wstecznie'],['Cechy','Lodowe gejzery']],extra:'Voyager 2 zaobserwował ciemne smugi związane z pióropuszami azotu. Triton może być przechwyconym obiektem z Pasa Kuipera.',color:'#bca4a0',size:.48,kind:'rock'},
+phobos:{name:'Fobos',subtitle:'Wewnętrzny księżyc Marsa · mały świat o nieregularnym kształcie',description:'Fobos jest niewielkim, nieregularnym księżycem Marsa. Jego powierzchnia jest pokryta kraterami, a największym z nich jest Stickney. Orbita Fobosa stopniowo zbliża się do Marsa.',facts:[['Średnica średnia','22 km'],['Orbita','7 godz. 39 min'],['Cechy','Krater Stickney']],extra:'Fobos obiega Marsa szybciej, niż planeta obraca się wokół własnej osi, dlatego na marsjańskim niebie wschodzi na zachodzie.',color:'#827568',size:.22,kind:'rock'},
+deimos:{name:'Deimos',subtitle:'Zewnętrzny księżyc Marsa · mały i silnie pokryty pyłem',description:'Deimos jest mniejszym i bardziej odległym z dwóch księżyców Marsa. Ma nieregularny kształt, łagodniej wyglądającą powierzchnię i warstwę drobnego regolitu.',facts:[['Średnica średnia','12 km'],['Orbita','30 godz. 18 min'],['Cechy','Nieregularny kształt']],extra:'Deimos jest tak mały, że jego grawitacja jest bardzo słaba. Materiał wyrzucony podczas uderzeń może łatwo opuszczać jego powierzchnię.',color:'#9a8c7b',size:.16,kind:'rock'},
+ceres:{name:'Ceres',subtitle:'Planeta karłowata · największy obiekt pasa planetoid',description:'Ceres jest największym ciałem w pasie planetoid między Marsem a Jowiszem. Ma zróżnicowaną powierzchnię, jasne osady w kraterach i oznaki obecności uwodnionych minerałów.',facts:[['Średnica','około 940 km'],['Obieg Słońca','4,6 roku'],['Klasyfikacja','Planeta karłowata']],extra:'Sonda Dawn wykryła jasne osady soli w kraterze Occator. Ceres jest ważnym obiektem do badań historii wody w wewnętrznym Układzie Słonecznym.',color:'#a59b8d',size:.32,kind:'rock'},
+eris:{name:'Eris',subtitle:'Planeta karłowata · odległy obiekt dysku rozproszonego',description:'Eris jest masywnym, odległym obiektem transneptunowym. Jej odkrycie przyczyniło się do ponownego zdefiniowania pojęcia planety i klasyfikacji Plutona.',facts:[['Średnica','około 2326 km'],['Obieg Słońca','około 557 lat'],['Księżyc','Dysnomia']],extra:'Eris nie została sfotografowana z bliska przez sondę kosmiczną. Jej model wizualny jest więc rekonstrukcją opartą na dostępnych pomiarach, a nie szczegółową mapą powierzchni.',color:'#b9b8b2',size:.38,kind:'rock'}
+,
 pluto:{name:'Pluton',subtitle:'Planeta karłowata · Pas Kuipera',description:'Pluton jest niewielkim, lodowym światem położonym w Pasie Kuipera za orbitą Neptuna. Ma góry z lodu wodnego, równiny z zamarzniętego azotu i cienką atmosferę, która zmienia się wraz z jego odległością od Słońca.',facts:[['Klasyfikacja','Planeta karłowata'],['Rok','248 lat ziemskich'],['Księżyce','5 znanych']],extra:'W 2006 roku Międzynarodowa Unia Astronomiczna sklasyfikowała Plutona jako planetę karłowatą. Misja New Horizons pokazała złożony krajobraz tego odległego świata.',color:'#b58c75',size:.3,kind:'pluto'}
 };
 
@@ -161,6 +250,8 @@ const errorBox=document.getElementById('viewerError');
 let renderer,scene,camera,controls,planetGroup,currentMesh,currentKey='earth',ringMesh,glowMesh,autoRotate=true,frameId,saturnMoons=[],saturnOrbitGroup=null;
 let activeTexture=null;
 const textureUrls={
+ moon:'https://edu.solarsystemscope.com/textures/download/2k_moon.jpg',
+ titan:'https://edu.solarsystemscope.com/textures/download/2k_titan.jpg',
  mercury:'https://edu.solarsystemscope.com/textures/download/2k_mercury.jpg',
  venus:'https://edu.solarsystemscope.com/textures/download/2k_venus_surface.jpg',
  earth:'https://edu.solarsystemscope.com/textures/download/2k_earth_daymap.jpg',
@@ -171,8 +262,64 @@ const textureUrls={
  neptune:'https://edu.solarsystemscope.com/textures/download/2k_neptune.jpg',
  pluto:'https://science.nasa.gov/wp-content/uploads/2023/09/pluto_color_mapmosaic.jpg'
 };
+let qualityMode='standard';
+const nasaGalleryCache=new Map();
+const nasaQueries={mercury:'Mercury MESSENGER NASA',venus:'Venus Magellan NASA',earth:'Earth Apollo satellite NASA',moon:'Moon Lunar Reconnaissance Orbiter NASA',mars:'Mars Perseverance HiRISE NASA',jupiter:'Jupiter Juno NASA',saturn:'Saturn Cassini NASA',uranus:'Uranus Voyager 2 NASA',neptune:'Neptune Voyager 2 NASA',pluto:'Pluto New Horizons NASA',io:'Io Galileo NASA',europa:'Europa Galileo NASA',ganymede:'Ganymede Galileo NASA',callisto:'Callisto Galileo NASA',titan:'Titan Cassini Huygens NASA',enceladus:'Enceladus Cassini NASA',triton:'Triton Voyager 2 NASA',phobos:'Phobos Mars Express NASA',deimos:'Deimos Mars NASA',ceres:'Ceres Dawn NASA',eris:'Eris dwarf planet NASA'};
 const textureLoader=new THREE.TextureLoader();
 textureLoader.setCrossOrigin('anonymous');
+
+function makeProceduralTexture(key){
+ const p=data[key],c=document.createElement('canvas');c.width=1024;c.height=512;
+ const x=c.getContext('2d'),base=new THREE.Color(p.color);
+ const rgb={r:Math.round(base.r*255),g:Math.round(base.g*255),b:Math.round(base.b*255)};
+ x.fillStyle='rgb('+rgb.r+','+rgb.g+','+rgb.b+')';x.fillRect(0,0,c.width,c.height);
+ let seed=key.split('').reduce((a,ch)=>a+ch.charCodeAt(0),731);
+ const rand=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};
+ if(['jupiter','saturn','uranus','neptune'].includes(key)){
+  for(let y=0;y<c.height;y+=3){const wave=Math.sin(y*.035)*7+Math.sin(y*.011)*13;const v=rand();x.fillStyle='rgba('+(v>.5?'255,235,210':'15,30,55')+','+(0.05+rand()*.18)+')';x.fillRect(0,y+wave,c.width,2+rand()*5);}
+  for(let i=0;i<90;i++){const px=rand()*c.width,py=rand()*c.height;x.beginPath();x.ellipse(px,py,8+rand()*65,3+rand()*12,rand()*.3,0,Math.PI*2);x.fillStyle='rgba(255,235,210,'+(rand()*.12)+')';x.fill();}
+ }else{
+  const img=x.createImageData(c.width,c.height);
+  for(let i=0;i<img.data.length;i+=4){const n=(rand()-.5)*34;img.data[i]=Math.max(0,Math.min(255,rgb.r+n));img.data[i+1]=Math.max(0,Math.min(255,rgb.g+n));img.data[i+2]=Math.max(0,Math.min(255,rgb.b+n));img.data[i+3]=255;}
+  x.putImageData(img,0,0);
+  const count=key==='moon'||key==='mercury'||key==='callisto'?420:230;
+  for(let i=0;i<count;i++){const px=rand()*c.width,py=rand()*c.height,r=2+Math.pow(rand(),2)*24;
+   const g=x.createRadialGradient(px-r*.25,py-r*.3,r*.08,px,py,r);
+   g.addColorStop(0,'rgba(245,238,220,.20)');g.addColorStop(.65,'rgba(25,22,20,.10)');g.addColorStop(1,'rgba(5,7,10,.42)');
+   x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fillStyle=g;x.fill();
+  }
+  if(key==='europa'||key==='ganymede'){for(let i=0;i<70;i++){x.beginPath();let px=rand()*c.width,py=rand()*c.height;x.moveTo(px,py);for(let j=0;j<4;j++){px+=(rand()-.5)*120;py+=(rand()-.5)*50;x.lineTo(px,py);}x.strokeStyle='rgba(95,48,40,.30)';x.lineWidth=1+rand()*2;x.stroke();}}
+ }
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());return tex;
+}
+function loadNasaGallery(key){
+ const grid=document.getElementById('nasaGalleryGrid'),intro=document.getElementById('nasaGalleryIntro');
+ const query=nasaQueries[key]||((data[key]?.name||key)+' NASA planetary mission');
+ intro.textContent='Archiwum NASA Images · wyszukiwanie: '+query;
+ grid.innerHTML='<div class="nasa-loading">Łączę się z archiwum NASA i pobieram rekordy…</div>';
+ if(nasaGalleryCache.has(key)){renderNasaGallery(nasaGalleryCache.get(key));return;}
+ fetch('https://images-api.nasa.gov/search?q='+encodeURIComponent(query)+'&media_type=image&page_size=9')
+  .then(r=>{if(!r.ok)throw new Error('NASA Images HTTP '+r.status);return r.json();})
+  .then(json=>{
+   const items=(json.collection?.items||[]).filter(item=>item.links?.some(l=>l.rel==='preview')).slice(0,9);
+   nasaGalleryCache.set(key,items);renderNasaGallery(items);
+  }).catch(err=>{console.warn('NASA Images unavailable',err);grid.innerHTML='<div class="nasa-empty">Archiwum NASA jest chwilowo niedostępne. Możesz otworzyć <a href="https://images.nasa.gov/search?q='+encodeURIComponent(query)+'" target="_blank" rel="noopener noreferrer">wyszukiwanie tego obiektu bezpośrednio w NASA Images ↗</a>.</div>';});
+}
+function renderNasaGallery(items){
+ const grid=document.getElementById('nasaGalleryGrid');
+ if(!items.length){grid.innerHTML='<div class="nasa-empty">Nie znaleziono zdjęć w tej kategorii. Sprawdź archiwum NASA Images.</div>';return;}
+ grid.replaceChildren();
+ items.forEach(item=>{
+  const meta=item.data?.[0]||{},preview=item.links?.find(l=>l.rel==='preview')?.href;
+  if(!preview)return;
+  const a=document.createElement('a');a.className='nasa-item';a.href='https://images.nasa.gov/details/'+encodeURIComponent(meta.nasa_id||'');a.target='_blank';a.rel='noopener noreferrer';
+  const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=preview;img.alt=meta.title||'Materiał z archiwum NASA';
+  const copy=document.createElement('span'),b=document.createElement('b'),small=document.createElement('small');
+  b.textContent=meta.title||'Materiał NASA';small.textContent=[meta.date_created?.slice(0,10),meta.center].filter(Boolean).join(' · ')||'NASA Images';
+  copy.append(b,small);a.append(img,copy);grid.append(a);
+ });
+}
+
 function addStars(){
  const positions=[];for(let i=0;i<520;i++){const r=25+Math.random()*80,a=Math.random()*Math.PI*2,b=Math.acos(2*Math.random()-1);positions.push(r*Math.sin(b)*Math.cos(a),r*Math.cos(b),r*Math.sin(b)*Math.sin(a));}
  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));const mat=new THREE.PointsMaterial({color:0xc7deef,size:.11,transparent:true,opacity:.8,sizeAttenuation:true});scene.add(new THREE.Points(geo,mat));
@@ -190,18 +337,21 @@ function buildPlanet(key){
   textureLoader.load(textureUrl,sourceTex=>{
    if(currentKey!==key||!currentMesh||currentMesh.material!==mat){sourceTex.dispose();return;}
    const image=sourceTex.image;
-   const reduced=document.createElement('canvas');reduced.width=1024;reduced.height=512;
-   const ctx=reduced.getContext('2d',{alpha:false});
-   ctx.drawImage(image,0,0,reduced.width,reduced.height);
-   const tex=new THREE.CanvasTexture(reduced);tex.colorSpace=THREE.SRGBColorSpace;
-   tex.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
-   sourceTex.dispose();
-   if(activeTexture)activeTexture.dispose();
+   const cap=qualityMode==='lite'?1024:(qualityMode==='standard'?2048:Math.max(image.width,image.height));
+   let tex=sourceTex;
+   if(Math.max(image.width,image.height)>cap){
+    const ratio=cap/Math.max(image.width,image.height),reduced=document.createElement('canvas');
+    reduced.width=Math.max(2,Math.round(image.width*ratio));reduced.height=Math.max(2,Math.round(image.height*ratio));
+    reduced.getContext('2d',{alpha:false}).drawImage(image,0,0,reduced.width,reduced.height);
+    tex=new THREE.CanvasTexture(reduced);sourceTex.dispose();
+   }
+   tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+   if(activeTexture&&activeTexture!==tex)activeTexture.dispose();
    activeTexture=tex;mat.map=tex;mat.color.set(0xffffff);mat.needsUpdate=true;
-   status.textContent='Mapa powierzchni załadowana · model 3D aktywny';
+   status.textContent='Mapa źródłowa załadowana · '+image.width+' × '+image.height+' px';
   },undefined,err=>{
    console.error('Planet texture load failed',key,err);
-   if(currentKey===key)status.textContent='Mapa zdjęciowa niedostępna — sprawdź połączenie';
+   if(currentKey===key){mat.map=makeProceduralTexture(key);mat.color.set(0xffffff);mat.needsUpdate=true;activeTexture=mat.map;status.textContent='REKONSTRUKCJA PROCEDURALNA · brak dostępnej mapy pomiarowej';}
   });
  }
  if(key==='saturn'){
@@ -242,6 +392,7 @@ function buildPlanet(key){
    const moonMat=new THREE.MeshStandardMaterial({color:m.color,roughness:1});
    const moon=new THREE.Mesh(moonGeo,moonMat);moon.userData={name:m.name,info:m.info};
    saturnOrbitGroup.add(moon);
+   const hit=new THREE.Mesh(new THREE.SphereGeometry(m.r*3.2,12,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));saturnOrbitGroup.add(hit);
    const labelCanvas=document.createElement('canvas');labelCanvas.width=256;labelCanvas.height=64;
    const lc=labelCanvas.getContext('2d');lc.font='bold 27px Arial';lc.fillStyle='#edf5fa';lc.textAlign='center';lc.shadowColor='#000000';lc.shadowBlur=8;lc.fillText(m.name,128,42);
    const labelTex=new THREE.CanvasTexture(labelCanvas);
@@ -265,21 +416,22 @@ function buildPlanet(key){
  const facts=document.getElementById('factGrid');facts.replaceChildren();
  p.facts.forEach(([label,value])=>{const el=document.createElement('div');el.className='fact';const b=document.createElement('b');b.textContent=label;const span=document.createElement('span');span.textContent=value;el.append(b,span);facts.append(el);});
  document.querySelectorAll('[data-select]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.select===key)));
- currentKey=key;updateZoomReadout();
+ currentKey=key;updateZoomReadout();loadNasaGallery(key);
 }
 function updateZoomReadout(){const p=data[currentKey];const factor=Math.max(1,Math.min(9,(p.size*4.2+1)/controls.getDistance()));document.getElementById('zoomReadout').textContent='POZIOM '+factor.toFixed(1)+'×';}
 try{
- renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.25));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
+ renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,window.matchMedia('(max-width: 700px)').matches?1.25:1.75));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
  scene=new THREE.Scene();scene.background=new THREE.Color(0x080e18);
  camera=new THREE.PerspectiveCamera(38,1,.1,500);camera.position.set(0,1.1,5);
  scene.add(new THREE.AmbientLight(0x9bb8d1,1.0));
  const sun=new THREE.DirectionalLight(0xfff0d8,3.2);sun.position.set(-5,3,6);scene.add(sun);
  const rim=new THREE.DirectionalLight(0x6e9fd8,1.3);rim.position.set(4,-2,-4);scene.add(rim);
  addStars();planetGroup=new THREE.Group();scene.add(planetGroup);
- controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;controls.autoRotate=true;controls.autoRotateSpeed=1.0;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI-.18;controls.addEventListener('change',updateZoomReadout);
+ controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.055;controls.enablePan=false;controls.autoRotate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches;controls.autoRotateSpeed=.75;autoRotate=controls.autoRotate;controls.minPolarAngle=.18;controls.maxPolarAngle=Math.PI-.18;controls.addEventListener('change',updateZoomReadout);
  function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
  new ResizeObserver(resize).observe(canvas);resize();buildPlanet('earth');
  document.querySelectorAll('[data-select]').forEach(btn=>btn.addEventListener('click',()=>buildPlanet(btn.dataset.select)));
+ const qualitySelect=document.getElementById('textureQuality');if(qualitySelect){qualitySelect.addEventListener('change',()=>{qualityMode=qualitySelect.value;buildPlanet(currentKey);});}
  const raycaster=new THREE.Raycaster();const pointer=new THREE.Vector2();let pointerDown=null;
  canvas.addEventListener('pointerdown',e=>{pointerDown={x:e.clientX,y:e.clientY};});
  canvas.addEventListener('pointerup',e=>{if(!pointerDown||Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>6){pointerDown=null;return;}pointerDown=null;if(currentKey!=='saturn')return;const rect=canvas.getBoundingClientRect();pointer.x=((e.clientX-rect.left)/rect.width)*2-1;pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;raycaster.setFromCamera(pointer,camera);const hits=raycaster.intersectObjects(saturnMoons.map(m=>m.hit),false);if(hits.length){const m=hits[0].object.userData;document.getElementById('planetTitle').textContent=m.name;document.getElementById('planetSubtitle').textContent='Księżyc Saturna · obiekt systemu saturnowego';document.getElementById('planetDescription').textContent=m.info;document.getElementById('factGrid').replaceChildren();document.getElementById('planetExtra').textContent='Dotknij innego księżyca na modelu, aby poznać kolejne obiekty. Orbity i rozmiary księżyców są pokazane schematycznie, aby były widoczne na ekranie.';document.getElementById('opis').scrollIntoView({behavior:'smooth',block:'nearest'});}});
@@ -288,9 +440,19 @@ try{
  document.getElementById('zoomIn').addEventListener('click',()=>{controls.dollyIn(1.25);controls.update();updateZoomReadout();});
  document.getElementById('zoomOut').addEventListener('click',()=>{controls.dollyOut(1.25);controls.update();updateZoomReadout();});
  document.getElementById('resetView').addEventListener('click',()=>{controls.reset();buildPlanet(currentKey);controls.autoRotate=autoRotate;});
- let lastFrame=0;function animate(now=0){frameId=requestAnimationFrame(animate);if(now-lastFrame<24)return;lastFrame=now;if(currentMesh)currentMesh.rotation.y+=.0018;if(currentKey==='saturn'&&saturnMoons.length){saturnMoons.forEach(m=>{m.angle+=m.speed;m.mesh.position.set(Math.cos(m.angle)*m.orbit,Math.sin(m.angle)*m.orbit,0);m.hit.position.copy(m.mesh.position);m.label.position.set(Math.cos(m.angle)*m.orbit,Math.sin(m.angle)*m.orbit+m.mesh.geometry.parameters.radius*2.2,0);});}controls.update();renderer.render(scene,camera);}
- animate();status.textContent='3D aktywne · przeciągnij, aby obracać';document.getElementById('rotateToggle').setAttribute('aria-pressed','true');
+ let lastFrame=0;function animate(now=0){frameId=requestAnimationFrame(animate);if(document.hidden){lastFrame=now;return;}if(now-lastFrame<24)return;lastFrame=now;if(currentMesh)currentMesh.rotation.y+=.0018;if(currentKey==='saturn'&&saturnMoons.length){saturnMoons.forEach(m=>{m.angle+=m.speed;m.mesh.position.set(Math.cos(m.angle)*m.orbit,Math.sin(m.angle)*m.orbit,0);m.hit.position.copy(m.mesh.position);m.label.position.set(Math.cos(m.angle)*m.orbit,Math.sin(m.angle)*m.orbit+m.mesh.geometry.parameters.radius*2.2,0);});}controls.update();renderer.render(scene,camera);}
+ animate();status.textContent='3D aktywne · przeciągnij, aby obracać';document.getElementById('rotateToggle').setAttribute('aria-pressed',String(autoRotate));document.getElementById('rotateToggle').textContent=autoRotate?'Ⅱ Zatrzymaj obrót':'▶ Włącz obrót';
 }catch(err){console.error('Planetarium 3D initialization failed:',err);canvas.style.display='none';errorBox.style.display='block';errorBox.textContent='Nie udało się uruchomić modelu 3D. Sprawdź połączenie z internetem i odśwież stronę. Szczegóły techniczne: '+(err?.message||'nieznany błąd');status.textContent='Grafika 3D niedostępna';}
+</script>
+
+<script>
+(() => {
+ let deferredPrompt=null;const btn=document.getElementById('installApp');
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;if(btn)btn.hidden=false;});
+ if(btn)btn.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;btn.hidden=true;});
+ window.addEventListener('appinstalled',()=>{if(btn){btn.hidden=true;btn.textContent='Aplikacja zainstalowana';}});
+ if('serviceWorker'in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./neuro-open-sw.js').catch(err=>console.warn('PWA offline registration:',err)));}
+})();
 </script>
 </body>
 </html>
