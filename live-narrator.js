@@ -18,7 +18,7 @@
     resumeButton.addEventListener("click", () => {
       audio.play().then(() => {
         resumeButton.hidden = true;
-        status.textContent = "Odtwarzanie — fragment " + (cursor + 1) + " z " + total;
+        status.textContent = "Odtwarzanie wznowione.";
       }).catch(error => {
         status.textContent = "Przeglądarka nadal blokuje odtwarzanie: " + (error.message || "kliknij ▶ w samym odtwarzaczu");
       });
