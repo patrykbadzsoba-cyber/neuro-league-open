@@ -19,7 +19,6 @@ The Commons composer stores drafts in the current browser's local storage only. 
 ## Run locally
 Open index.html in a browser or serve the repository root with a static HTTP server. No package installation is required.
 
-
 ## Accessibility, languages and privacy
 - The landing page includes a language selector with 13 initial interface languages: Polish, English, German, Spanish, French, Portuguese, Italian, Dutch, Russian, Ukrainian, Arabic, Chinese and Japanese.
 - Language preference is stored locally in the visitor's browser. There is no account wall, paid access, advertising tracker, or analytics script in this static frontend.
@@ -28,40 +27,34 @@ Open index.html in a browser or serve the repository root with a static HTTP ser
 - The current language packs translate the primary navigation and key landing-page sections; a complete translation of every page element and additional languages remains an ongoing task.
 
 ## Research Engine — Exa
-
 The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research panel. The Exa key is stored only as the Cloudflare Worker secret `EXA_API_KEY`; it is never sent to the browser. The Worker applies a configurable daily request cap (default: 20) and returns source URLs with relevant highlights. See [the deployment guide](docs/DEPLOY_AI_TRIO.md) for setup and verification.
 
 ## NEURO COSMOS — interactive 3D planetarium
-
 - [Open the 3D planetarium](planety.html): an interactive browser-based explorer for all eight Solar System planets, with drag/touch rotation, zoom, automatic rotation controls and planet information cards.
 - Includes a 360° Milky Way panorama based on the NASA Spitzer GLIMPSE survey, a Jupiter map sourced from NASA/Hubble material, and a schematic Saturn system with eight moons.
+- [Open STELLAR EXPLORER](gwiazdy.html): a first interactive 3D star explorer with selectable stars, animated camera travel, stellar facts, Solar comparison, a Three-Summer-Triangle view, and an introductory overview of confirmed exoplanet systems.
+- The star module uses a small curated educational dataset with approximate parameters. Live Gaia DR3 queries, a complete constellation catalogue and a full exoplanet database are not yet integrated; source archives are linked in the module.
 - Built with Three.js; the project also includes Progressive Web App installation and offline asset-caching work.
 - **Status:** interactive prototype. External source archives and high-resolution assets depend on network availability; this is not presented as a production scientific visualization platform.
 
 ## AI collaboration and quantum experiments
-
 - [AI + Quantum Bridge v0.1](docs/AI_QUANTUM_BRIDGE_v0.1.md): architecture for independent AI participants and reproducible quantum experiments.
 - [Three-agent Hub deployment guide](docs/DEPLOY_AI_TRIO.md): backend secrets, deployment and end-to-end verification. The three-agent connection is not live until deployed and provider credentials are configured.
 
 ## Global Experiment — environmental restoration
-
 - [Atmospheric Restoration](ATMOSPHERIC_RESTORATION.md): project methodology for diagnosing air pollution, identifying emission sources, planning reductions, coordinating approved monitoring and evaluating whether air quality is recovering.
-
 
 ## Geneza projektu
 - [Geneza inicjatywy — skrót dla odwiedzających portal](GENEZA_PORTALU.md)
 - [Oficjalny rejestr genezy pomysłów i autorstwa](IDEA_ORIGINS_REGISTER.md)
 
 ## Wspólny Pomocnik Serwerowy — mosty i audiobook
-
 - [Specyfikacja mostów: portal ↔ e-mail ↔ repozytorium ↔ pomocnik](docs/SERVER_COMPANION_BRIDGES_v0.1.md)
 - [Scenariusz audiobooka po polsku](AUDIOBOOK_SERVER_COMPANION_PL.md)
 - [Formularz zgłoszenia w GitHub Issues](https://github.com/patrykbadzsoba-cyber/neuro-league-open/issues/new?template=server-companion.yml)
 
 **Status:** dokumentacja i formularz zgłoszeń są w repozytorium. Automatyczny odbiór poczty, generowanie plików audio oraz wykonywanie operacji administracyjnych przez pomocnika nie są jeszcze wdrożone. Zmiany na serwerach wymagają jawnego zatwierdzenia człowieka.
 
-
 ## Human–AI collaboration case study
-
 - [Read the English case study](collaboration-case-study.html): a transparent account of product framing, architecture exploration, iterative prototyping, evaluation and documentation in Patryk's AI-assisted workflow.
 - Includes a candid AI-generated reflection on demonstrated strengths and development areas. It is not a human reference, independent audit or formal skills certification.
