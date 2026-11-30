@@ -59,3 +59,9 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 - [Formularz zgłoszenia w GitHub Issues](https://github.com/patrykbadzsoba-cyber/neuro-league-open/issues/new?template=server-companion.yml)
 
 **Status:** dokumentacja i formularz zgłoszeń są w repozytorium. Automatyczny odbiór poczty, generowanie plików audio oraz wykonywanie operacji administracyjnych przez pomocnika nie są jeszcze wdrożone. Zmiany na serwerach wymagają jawnego zatwierdzenia człowieka.
+
+
+## Human–AI collaboration case study
+
+- [Read the English case study](collaboration-case-study.html): a transparent account of product framing, architecture exploration, iterative prototyping, evaluation and documentation in Patryk's AI-assisted workflow.
+- Includes a candid AI-generated reflection on demonstrated strengths and development areas. It is not a human reference, independent audit or formal skills certification.
