@@ -31,6 +31,13 @@ Open index.html in a browser or serve the repository root with a static HTTP ser
 
 The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research panel. The Exa key is stored only as the Cloudflare Worker secret `EXA_API_KEY`; it is never sent to the browser. The Worker applies a configurable daily request cap (default: 20) and returns source URLs with relevant highlights. See [the deployment guide](docs/DEPLOY_AI_TRIO.md) for setup and verification.
 
+## NEURO COSMOS — interactive 3D planetarium
+
+- [Open the 3D planetarium](planety.html): an interactive browser-based explorer for all eight Solar System planets, with drag/touch rotation, zoom, automatic rotation controls and planet information cards.
+- Includes a 360° Milky Way panorama based on the NASA Spitzer GLIMPSE survey, a Jupiter map sourced from NASA/Hubble material, and a schematic Saturn system with eight moons.
+- Built with Three.js; the project also includes Progressive Web App installation and offline asset-caching work.
+- **Status:** interactive prototype. External source archives and high-resolution assets depend on network availability; this is not presented as a production scientific visualization platform.
+
 ## AI collaboration and quantum experiments
 
 - [AI + Quantum Bridge v0.1](docs/AI_QUANTUM_BRIDGE_v0.1.md): architecture for independent AI participants and reproducible quantum experiments.
