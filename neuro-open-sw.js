@@ -1,6 +1,6 @@
-const CACHE="neuro-open-shell-v2";
+const CACHE="neuro-open-shell-v3";
 const CORE=[
- "./hub.html",
+ "./dashboard.html",\n "./dashboard/app.js",\n "./dashboard/style.css",\n "./hub.html",
  "./index.html",
  "./planety.html",
  "./styles.css",
@@ -31,7 +31,7 @@ self.addEventListener("fetch",event=>{
   }catch(error){
    if(cached)return cached;
    if(url.origin===self.location.origin){
-    const fallback=await cache.match("./hub.html");
+    const fallback=await cache.match("./dashboard.html") || await cache.match("./hub.html");
     if(fallback)return fallback;
    }
    return Response.error();
