@@ -194,7 +194,7 @@ export default {
     const workspaceId=crypto.randomUUID();
     return Response.json({workspaceId},{status:201,headers});
   }
-  const workspaceMatch=url.pathname.match(/^\\/api\\/v1\\/workspaces\\/([a-f0-9-]{36})\\/(messages|tasks|presence)$/i);
+  const workspaceMatch=url.pathname.match(/^\/api\/v1\/workspaces\/([a-f0-9-]{36})\/(messages|tasks|presence)$/i);
   if(workspaceMatch && ['GET','POST','PATCH'].includes(request.method)){
     const workspaceId=workspaceMatch[1], resource=workspaceMatch[2];
     const id=env.NEURO_BUS.idFromName('workspace:'+workspaceId);
