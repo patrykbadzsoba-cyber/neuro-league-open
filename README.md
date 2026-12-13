@@ -58,3 +58,14 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 ## Human–AI collaboration case study
 - [Read the English case study](collaboration-case-study.html): a transparent account of product framing, architecture exploration, iterative prototyping, evaluation and documentation in Patryk's AI-assisted workflow.
 - Includes a candid AI-generated reflection on demonstrated strengths and development areas. It is not a human reference, independent audit or formal skills certification.
+
+## Shared Workspace Dashboard — first implementation
+
+- [Open the unified dashboard](dashboard.html): three persistent conversation views (shared room, ChatGPT, Meta AI), a shared task list and participant presence.
+- Client files: `dashboard.html`, `dashboard/app.js`, `dashboard/style.css`. The existing root `app.js` and `styles.css` remain untouched because they power the public landing page.
+- Server endpoints in `worker.js` store workspace messages, tasks and presence in Cloudflare Durable Objects. The browser stores only the endpoint, client identifier and the room ID in the shareable URL; conversation and task data are stored on the server.
+- Synchronization currently uses automatic 2.5-second polling, not WebSockets. It does not require manual page refresh, but it is near-real-time rather than a persistent socket connection.
+- ChatGPT and Meta direct conversations use the existing server-side provider routes; the shared room calls `/api/trio`. Provider credentials remain Cloudflare Worker secrets.
+- The room URL contains an unguessable UUID and acts as a bearer invitation. Anyone with the link can read and write that room. Do not share it publicly or enter sensitive information. User accounts, identity verification, granular permissions and moderation are not yet implemented.
+- To use it, deploy the updated Worker, configure `OPENAI_API_KEY` and `META_MODEL_API_KEY` as Worker secrets, open `dashboard.html`, enter the Worker URL once, and share the generated room link with collaborators.
+- This is an initial implementation; production readiness requires deployment and two-device tests. It does not claim that provider integrations or Cloudflare deployment have already been verified.
