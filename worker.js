@@ -69,6 +69,63 @@ export class NeuroBus {
       await this.state.storage.put('exa_daily_count', count + 1);
       return Response.json({ok:true,count:count+1,limit});
     }
+    if (url.pathname === '/workspace/messages') {
+      if (request.method === 'POST') {
+        let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
+        if (!body || !['human','chatgpt','meta','system'].includes(body.author) || !['meta','chatgpt','shared'].includes(body.view) || typeof body.content !== 'string' || !body.content.trim() || body.content.length > 12000) return Response.json({error:'Invalid message'},{status:400});
+        const messages = await this.state.storage.get('workspace:messages') || [];
+        const item = {id:crypto.randomUUID(),author:body.author,view:body.view,content:body.content.trim(),createdAt:new Date().toISOString()};
+        messages.push(item); await this.state.storage.put('workspace:messages',messages.slice(-2000));
+        return Response.json({ok:true,message:item},{status:201});
+      }
+      if (request.method === 'GET') return Response.json({messages:await this.state.storage.get('workspace:messages') || []});
+      return new Response('Method not allowed',{status:405});
+    }
+    if (url.pathname === '/workspace/tasks') {
+      if (request.method === 'POST') {
+        let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
+        const title = typeof body.title === 'string' ? body.title.trim() : '';
+        const assignee = typeof body.assignee === 'string' ? body.assignee.trim().slice(0,80) : 'Nieprzypisane';
+        if (!title || title.length > 180) return Response.json({error:'Tytuł zadania musi mieć 1–180 znaków.'},{status:400});
+        const tasks = await this.state.storage.get('workspace:tasks') || [];
+        const item = {id:crypto.randomUUID(),title,assignee,status:'todo',createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()};
+        tasks.unshift(item); await this.state.storage.put('workspace:tasks',tasks.slice(0,500));
+        return Response.json({ok:true,task:item},{status:201});
+      }
+      if (request.method === 'PATCH') {
+        let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
+        if (typeof body.id !== 'string' || !['todo','doing','done'].includes(body.status)) return Response.json({error:'Nieprawidłowa zmiana zadania.'},{status:400});
+        const tasks = await this.state.storage.get('workspace:tasks') || [];
+        const item = tasks.find(x=>x.id===body.id);
+        if (!item) return Response.json({error:'Nie znaleziono zadania.'},{status:404});
+        item.status=body.status; item.updatedAt=new Date().toISOString();
+        await this.state.storage.put('workspace:tasks',tasks);
+        return Response.json({ok:true,task:item});
+      }
+      if (request.method === 'GET') return Response.json({tasks:await this.state.storage.get('workspace:tasks') || []});
+      return new Response('Method not allowed',{status:405});
+    }
+    if (url.pathname === '/workspace/presence') {
+      if (request.method === 'POST') {
+        let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
+        const id = typeof body.id === 'string' ? body.id.slice(0,80) : '';
+        const name = typeof body.name === 'string' ? body.name.trim().slice(0,60) : '';
+        const role = ['human','chatgpt','meta'].includes(body.role) ? body.role : 'human';
+        if (!id || !name) return Response.json({error:'Presence id and name required'},{status:400});
+        const peers = await this.state.storage.get('workspace:presence') || {};
+        peers[id]={id,name,role,lastSeen:Date.now()};
+        await this.state.storage.put('workspace:presence',peers);
+        return Response.json({ok:true});
+      }
+      if (request.method === 'GET') {
+        const peers = await this.state.storage.get('workspace:presence') || {};
+        const now=Date.now(), active=Object.values(peers).filter(x=>now-x.lastSeen<30000);
+        for (const [id,p] of Object.entries(peers)) if(now-p.lastSeen>=30000) delete peers[id];
+        await this.state.storage.put('workspace:presence',peers);
+        return Response.json({online:active});
+      }
+      return new Response('Method not allowed',{status:405});
+    }
     if (url.pathname.endsWith('/events')) {
       if (request.method === 'POST') {
         let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
@@ -133,6 +190,21 @@ export default {
     const outHeaders=new Headers(upstream.headers); Object.entries(headers).forEach(([k,v])=>outHeaders.set(k,v));
     return new Response(upstream.body,{status:upstream.status,statusText:upstream.statusText,headers:outHeaders});
   }
+  if(url.pathname==='/api/v1/workspaces' && request.method==='POST'){
+    const workspaceId=crypto.randomUUID();
+    return Response.json({workspaceId},{status:201,headers});
+  }
+  const workspaceMatch=url.pathname.match(/^\\/api\\/v1\\/workspaces\\/([a-f0-9-]{36})\\/(messages|tasks|presence)$/i);
+  if(workspaceMatch && ['GET','POST','PATCH'].includes(request.method)){
+    const workspaceId=workspaceMatch[1], resource=workspaceMatch[2];
+    const id=env.NEURO_BUS.idFromName('workspace:'+workspaceId);
+    const target=new URL('https://neuro-bus/workspace/'+resource);
+    const init={method:request.method,headers:{'content-type':'application/json'}};
+    if(request.method!=='GET') init.body=await request.text();
+    const upstream=await env.NEURO_BUS.get(id).fetch(target.toString(),init);
+    const outHeaders=new Headers(upstream.headers); Object.entries(headers).forEach(([k,v])=>outHeaders.set(k,v));
+    return new Response(upstream.body,{status:upstream.status,headers:outHeaders});
+  }
   if(url.pathname==="/api/research" && request.method==="POST"){
     if(!env.EXA_API_KEY) return Response.json({error:"EXA_API_KEY is not configured in the Cloudflare Worker."},{status:503,headers});
     try {
@@ -185,6 +257,19 @@ export default {
       const reply=(data.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n");
       return Response.json({reply},{headers});
     }catch(e){return Response.json({error:"Request failed"},{status:400,headers});}
+  }
+  if(url.pathname==='/api/meta' && request.method==='POST'){
+    if(!env.META_MODEL_API_KEY) return Response.json({error:'META_MODEL_API_KEY is not configured'},{status:503,headers});
+    try{
+      const body=await request.json();
+      if(!Array.isArray(body.messages)||body.messages.length>40) return Response.json({error:'Invalid messages'},{status:400,headers});
+      const input=body.messages.slice(-30).map(m=>({role:m.role==='assistant'?'assistant':'user',content:String(m.content||'').slice(0,5000)}));
+      const upstream=await fetch('https://api.meta.ai/v1/responses',{method:'POST',headers:{'authorization':'Bearer '+env.META_MODEL_API_KEY,'content-type':'application/json'},body:JSON.stringify({model:env.META_MODEL||'muse-spark-1.3',instructions:SYSTEM,input,max_output_tokens:1200})});
+      const data=await upstream.json();
+      if(!upstream.ok) return Response.json({error:data.error?.message||'Meta Model API request failed'},{status:502,headers});
+      const reply=data.output_text||((data.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\\n'));
+      return Response.json({reply},{headers});
+    }catch(e){return Response.json({error:e.message||'Meta request failed'},{status:400,headers});}
   }
   if(url.pathname==="/api/duo" && request.method==="POST"){
     if(!env.OPENAI_API_KEY || !env.GEMINI_API_KEY) return Response.json({error:"Skonfiguruj sekrety OPENAI_API_KEY i GEMINI_API_KEY w Cloudflare Worker."},{status:503,headers});
