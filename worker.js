@@ -169,7 +169,7 @@ Kontekst projektu: otwarta, niekomercyjna inicjatywa współpracy ludzi i techno
 function cors(origin, env) {
   const allowed = (env.ALLOWED_ORIGIN || "").split(",").map(x=>x.trim()).filter(Boolean);
   const ok = allowed.includes(origin) || origin === "https://patrykbadzsoba-cyber.github.io";
-  return {"access-control-allow-origin":ok?origin:"null","access-control-allow-methods":"GET,POST,OPTIONS","access-control-allow-headers":"content-type,x-neuro-token,x-neuro-admin-token","vary":"Origin"};
+  return {"access-control-allow-origin":ok?origin:"null","access-control-allow-methods":"GET,POST,PATCH,OPTIONS","access-control-allow-headers":"content-type,x-neuro-token,x-neuro-admin-token","vary":"Origin"};
 }
 export default {
  async fetch(request, env) {
