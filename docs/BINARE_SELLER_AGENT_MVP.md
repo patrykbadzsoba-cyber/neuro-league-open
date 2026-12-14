@@ -9,13 +9,14 @@ Pierwszy pilotażowy agent sprzedażowy NEURO LEAGUE OPEN. Użytkownik fotografu
 - Endpoint `POST /api/seller/analyze` w Cloudflare Worker.
 - Analiza obrazu przez OpenAI Responses API, z kluczem wyłącznie po stronie Workera.
 - Limit pięciu analiz dziennie na adres IP przez Durable Object.
-- Szkic tytułu, kategorii, opisu, widocznych cech, niewiadomych i pytań do sprzedawcy.
+- Pierwszy przepływ klienta Etsy: tytuł roboczy, kategoria, opis, widoczne cechy, niewiadome, pytania i do 13 propozycji tagów (każdy przycięty do 20 znaków).
+- Pole na informacje potwierdzone przez sprzedawcę (np. materiał, wymiary, marka i stan); model ma odróżniać je od obserwacji ze zdjęcia.
 - Ręczna edycja, lokalny zapis szkicu i kopiowanie tekstu.
 
 ## Granice i bezpieczeństwo
 - Analiza nie ustala ceny, autentyczności, marki, wieku, materiału ani wymiarów, jeśli nie są widoczne/potwierdzone.
 - Nic nie jest publikowane automatycznie.
-- Brak integracji Etsy, zamówień, wysyłek, płatności i wypłat.
+- Brak bezpośredniego połączenia z Etsy, publikowania, zamówień, wysyłek, płatności i wypłat. Na tym etapie agent przygotowuje edytowalny szkic Etsy, który sprzedawca może ręcznie przenieść do sklepu.
 - Zdjęcie jest przesyłane do dostawcy modelu AI w celu analizy; przed publicznym uruchomieniem trzeba opublikować jasną informację o przetwarzaniu, retencji i prawach użytkownika.
 - Limit IP ogranicza nadużycia, ale nie zastępuje uwierzytelniania konta, kontroli kosztów i ochrony produkcyjnej.
 - Sekret `OPENAI_API_KEY` musi być skonfigurowany w Cloudflare Worker. Nie dodawać klucza do repozytorium ani przeglądarki.
