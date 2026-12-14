@@ -61,6 +61,17 @@ export class NeuroBus {
       await this.state.storage.put(key,queue);
       return Response.json({ok:true,id:item.id,decision:body.decision});
     }
+    if (url.pathname === '/seller/quota' && request.method === 'POST') {
+      let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
+      const key = 'seller:rate:' + String(body.key || 'unknown').slice(0,80);
+      const today = new Date().toISOString().slice(0,10);
+      const rate = await this.state.storage.get(key) || {day:today,count:0};
+      if (rate.day !== today) { rate.day=today; rate.count=0; }
+      if (rate.count >= 5) return Response.json({error:'Daily image-analysis limit reached',count:rate.count,limit:5},{status:429});
+      rate.count++;
+      await this.state.storage.put(key,rate);
+      return Response.json({ok:true,count:rate.count,limit:5});
+    }
     if (url.pathname === '/quota' && request.method === 'POST') {
       let body; try { body = await request.json(); } catch { return Response.json({error:'Invalid JSON'},{status:400}); }
       const limit = Math.max(1, Math.min(1000, Number(body.limit) || 20));
@@ -244,6 +255,29 @@ export default {
     } catch(e) {
       return Response.json({error:e.message||"Research request failed"},{status:400,headers});
     }
+  }
+  if(url.pathname==="/api/seller/analyze" && request.method==="POST"){
+    if(!env.OPENAI_API_KEY) return Response.json({error:"OPENAI_API_KEY is not configured in Cloudflare Worker."},{status:503,headers});
+    try {
+      const body=await request.json();
+      const image=typeof body.image==="string"?body.image:"";
+      const mime=typeof body.mimeType==="string"?body.mimeType:"";
+      if(!/^data:image\/(jpeg|png|webp);base64,/.test(image) || image.length>5_500_000 || !["image/jpeg","image/png","image/webp"].includes(mime) || !image.startsWith("data:"+mime+";base64,")) return Response.json({error:"Prześlij obraz JPG, PNG lub WebP o rozmiarze do około 4 MB."},{status:400,headers});
+      const ip=request.headers.get("cf-connecting-ip")||request.headers.get("x-forwarded-for")||"unknown";
+      const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(ip));
+      const rateKey=Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("").slice(0,32);
+      const quotaId=env.NEURO_BUS.idFromName("seller-quota:"+new Date().toISOString().slice(0,10)+":"+rateKey);
+      const quotaResponse=await env.NEURO_BUS.get(quotaId).fetch("https://neuro-bus/seller/quota",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({key:rateKey})});
+      const quota=await quotaResponse.json();
+      if(!quotaResponse.ok) return Response.json({error:quota.error||"Daily limit reached",quota},{status:429,headers});
+      const prompt="Przeanalizuj zdjęcie przedmiotu do szkicu oferty handlowej. Zwróć po polsku wyłącznie JSON z polami: suggestedTitle (krótki tytuł), visibleDescription (opis wyłącznie widocznych cech), category (proponowana ogólna kategoria), visibleAttributes (tablica widocznych cech), unknowns (tablica informacji których nie da się potwierdzić ze zdjęcia), questions (tablica pytań do sprzedawcy), conditionNote (uwaga o stanie). Nie zgaduj marki, materiału, wymiarów, autentyczności, wieku, pochodzenia ani stanu technicznego. Jeśli nie widać, wpisz null lub wskaż w unknowns. Nie ustalaj ceny i nie publikuj oferty.";
+      const upstream=await fetch("https://api.openai.com/v1/responses",{method:"POST",headers:{"authorization":"Bearer "+env.OPENAI_API_KEY,"content-type":"application/json"},body:JSON.stringify({model:env.OPENAI_VISION_MODEL||env.OPENAI_MODEL||"gpt-4.1-mini",instructions:"Jesteś ostrożnym asystentem katalogowania produktów. Nie wymyślaj faktów.",input:[{role:"user",content:[{type:"input_text",text:prompt},{type:"input_image",image_url:image,detail:"high"}]}],max_output_tokens:700})});
+      const data=await upstream.json();
+      if(!upstream.ok) return Response.json({error:data.error?.message||"Image analysis provider failed"},{status:502,headers});
+      const raw=data.output_text||((data.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==="output_text").map(x=>x.text).join("\n"));
+      let analysis; try { const cleaned=raw.replace(/^\s*```(?:json)?\s*/i,"").replace(/\s*```\s*$/,""); analysis=JSON.parse(cleaned); } catch { return Response.json({error:"Model returned an unreadable analysis. Please retry."},{status:502,headers}); }
+      return Response.json({ok:true,analysis,quota:{used:quota.count,limit:quota.limit},notice:"To szkic AI. Sprawdź wszystkie dane; nic nie zostało opublikowane."},{headers});
+    } catch(e) { return Response.json({error:e.message||"Image analysis failed"},{status:400,headers}); }
   }
   if(url.pathname==="/api/chat" && request.method==="POST"){
     if(!env.OPENAI_API_KEY) return Response.json({error:"OPENAI_API_KEY is not configured"},{status:503,headers});
