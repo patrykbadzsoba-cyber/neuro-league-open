@@ -75,3 +75,11 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 
 - [BINARE company structure and operating model v0.1](docs/BINARE_COMPANY_STRUCTURE_v0.1.md): draft organizational roles, client workflow, BINARE AI HUB architecture, security principles, service delivery model and implementation phases.
 - **Status:** working document. It does not establish a registered company, legal partnership, shareholding or production-ready AI integrations. Those require separate decisions, agreements and implementation.
+
+
+## BINARE — company and AI platform foundation
+
+- [BINARE CORE v0.1](docs/BINARE_CORE_v0.1.md): mission, operating principles, responsibilities, service delivery and safety baseline.
+- [BINARE AI HUB v0.1](docs/BINARE_AI_HUB_v0.1.md): proposed multi-agent architecture, task contract, API outline, consent model, security requirements and implementation plan.
+- [BINARE company structure v0.1](docs/BINARE_COMPANY_STRUCTURE_v0.1.md): organizational roles, client workflow and business model draft.
+- **Status:** these are working specifications. Existing shared-workspace code is a starting point; the full BINARE multi-tenant hub, identity controls and production integrations are not yet certified or complete.
