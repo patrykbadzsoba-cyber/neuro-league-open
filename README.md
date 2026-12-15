@@ -83,3 +83,8 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 - [BINARE AI HUB v0.1](docs/BINARE_AI_HUB_v0.1.md): proposed multi-agent architecture, task contract, API outline, consent model, security requirements and implementation plan.
 - [BINARE company structure v0.1](docs/BINARE_COMPANY_STRUCTURE_v0.1.md): organizational roles, client workflow and business model draft.
 - **Status:** these are working specifications. Existing shared-workspace code is a starting point; the full BINARE multi-tenant hub, identity controls and production integrations are not yet certified or complete.
+
+
+### BINARE multi-agent coordination
+- [Agent operating model v0.1](docs/BINARE_AGENT_OPERATING_MODEL_v0.1.md): human, BINARE coordinator, Meta reviewer and future specialist agents.
+- `POST /api/binare/coordinate`: sequential OpenAI planning → Meta independent review → OpenAI coordination. Requires server-side `OPENAI_API_KEY` and `META_MODEL_API_KEY`. Code committed; deployment and provider round-trip are not yet verified.
