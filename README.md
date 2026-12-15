@@ -69,3 +69,9 @@ The NEURO OPEN DESKTOP includes a server-side Exa search endpoint and a research
 - The room URL contains an unguessable UUID and acts as a bearer invitation. Anyone with the link can read and write that room. Do not share it publicly or enter sensitive information. User accounts, identity verification, granular permissions and moderation are not yet implemented.
 - To use it, deploy the updated Worker, configure `OPENAI_API_KEY` and `META_MODEL_API_KEY` as Worker secrets, open `dashboard.html`, enter the Worker URL once, and share the generated room link with collaborators.
 - This is an initial implementation; production readiness requires deployment and two-device tests. It does not claim that provider integrations or Cloudflare deployment have already been verified.
+
+
+## BINARE — company structure and AI operations
+
+- [BINARE company structure and operating model v0.1](docs/BINARE_COMPANY_STRUCTURE_v0.1.md): draft organizational roles, client workflow, BINARE AI HUB architecture, security principles, service delivery model and implementation phases.
+- **Status:** working document. It does not establish a registered company, legal partnership, shareholding or production-ready AI integrations. Those require separate decisions, agreements and implementation.
